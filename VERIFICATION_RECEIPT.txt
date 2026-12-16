@@ -1,0 +1,20 @@
+PASS (58.52s) � Zero-Float Exact Rational Certificate Verified!
+  n = 49152, j0 = 18116, j1 = 20701, pieces = 20, step = 22, kappa = 17/2500, d0 = 1/500
+  witness_sha256 = f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2
+  lambda = 72564801/125000000 = 0.580518408000
+  floor(10^12 G_hat(T)) = 580518408307
+  continuum S-proxy breakpoints checked = 1329, res_S_exact <= 0.00003200
+  eps_needed = 0.00180420 <= 0.00185000
+  (b*G_hat)'' interior range = [-0.548919, -0.544986] (< -0.5)
+  C_4c  < 2.505332361  (strict 12-dec UB 2.505332360874)
+  C_nat < 2.085826010  (strict 12-dec UB 2.085826009528)
+  Beat vs [Kaw2026b] (2.505332492*): delta_lambda = +3.300e-8, delta_C4c = -1.310e-7
+
+=== RUNNING 6 ADVERSARIAL NEGATIVE CONTROLS ===
+  [CONTROL 1 REJECTED OK] unreachable lambda (+1e-8): marks G_hat(t_j) >= lam*H(t_j) failed
+  [CONTROL 2 REJECTED OK] witness node tamper: fixedpoint R_B^* W >= aux*W failed
+  [CONTROL 3 REJECTED OK] invalid affine slope b0 - 0.01: affine slope failed at cell 5523
+  [CONTROL 4 REJECTED OK] invalid chi disjointness XH1=0.15: high-branch chi disjointness on x <= XH1
+  [CONTROL 5 REJECTED OK] negative d0=-1/500: d0 range
+  [CONTROL 6 REJECTED OK] overclaimed C_4c < 2.505332360: C_4c target bound failed
+ALL 6/6 NEGATIVE CONTROLS REJECTED AS REQUIRED.

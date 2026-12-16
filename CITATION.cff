@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Sharpening the Behrend Constant 4c Below 2.505332361 via Sigma-Asymmetric Marked Towers, Support-Restricted Chi-Envelopes, and Constructive Zero-Mathlib Lean 4.35.0 Verification"
+message: "If you use this verification suite or Lean 4 formalization, please cite it as below."
+type: software
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-16"
+repository-code: "https://github.com/0thernes/erdos142-behrend-4c-record"
+keywords:
+  - "Erdos Problem 142"
+  - "Behrend constant"
+  - "3-AP-free sets"
+  - "Lean 4"
+  - "exact rational certification"

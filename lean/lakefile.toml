@@ -1,0 +1,16 @@
+name = "behrend_4c_v2"
+version = "1.0.0"
+defaultTargets = ["Behrend4cV2", "Solution"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Behrend4cV2"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

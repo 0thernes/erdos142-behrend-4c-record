@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorems": [
+    "Solution.t1_sigma_surplus",
+    "Solution.t2_sigma_case1_and_case2",
+    "Solution.t3_no_high_branch_and_children",
+    "Solution.t4_midpoint_carry_and_height_gap",
+    "Solution.t5_world_record_conversion",
+    "Solution.t6_geometry_and_disjointness"
+  ]
+}

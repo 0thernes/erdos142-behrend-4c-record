@@ -1,0 +1,130 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Behrend Constant $4c$ Below $2.505332361$]{Sharpening the Behrend Constant $4c$ Below $2.505332361$\\via $\sigma$-Asymmetric Marked Towers, Support-Restricted $\chi$-Envelopes,\\and Constructive Zero-Mathlib Lean 4.35.0 Verification}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Preprint (not peer reviewed). AI coding and proof-engineering assistants were used during parameter search, authoring, and Lean 4 formalization under human direction; all exact rational certificates, negative controls, and Lean 4 proofs were independently replayed from scratch.}
+\date{December 16, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $r_3(N)$ denote the maximum size of a three-term arithmetic-progression-free subset of $\{1,\dots,N\}$, and let $C_{4c} = \limsup_{N\to\infty}\log_2(N/r_3(N))/\sqrt{\log_2 N}$ denote Entry~4c of Tao's optimization constants table. Combining the row-state memory torus tower of Gu \cite{gu2026}, the affine-slope continuum proxy of Donahue \cite{donahue2026c4c}, and the $\sigma$-asymmetric marked upper endpoint of Kawane \cite{kawane2026b} with two new analytic tightenings---continuous $t$-uniform support-restricted $\chi$-triangle envelopes and a sharp child-memory bound $|h| \le h_{\max} = \frac{61}{10000} < \kappa$---we certify
+\begin{align*}
+  \lambda &= \frac{72{,}564{,}801}{125{,}000{,}000} = 0.580518408, \\
+  C_{4c} &\le \sqrt{8\log_2(1/\lambda)} < 2.505332361,
+  \qquad
+  C_{\mathrm{nat}} \le \sqrt{8\ln(1/\lambda)} < 2.085826010,
+\end{align*}
+strictly improving \cite{kawane2026b} ($2.505332492^*$, $\lambda = 0.580518375$) by $\Delta\lambda = +3.3\times 10^{-8}$ and $\Delta C_{4c} = -1.31\times 10^{-7}$ (and \cite{gu2026} by $\Delta C_{4c} = -1.46\times 10^{-6}$). All algebraic carry-exclusion and height-gap theorems including the generalized $\sigma$-asymmetric surplus identity $2az - (2q + 2u_\sigma) = (Bt + 2\delta)(\sigma + 3x)$, all 25 rational geometry and $t$-uniform $\chi$-disjointness inequalities, and the exact 10-term $\operatorname{atanh}$ logarithm conversion are formally proved in standalone zero-Mathlib Lean~4.35.0 (zero \texttt{sorry}, zero \texttt{native\_decide}, strictly constructive axioms \texttt{[propext, Quot.sound]}, independently replayed by \texttt{leanchecker --fresh}). The $45{,}278$-node rational witness, continuum $S$-proxy breakpoints, 41-point fine mark concavity, and $6/6$ adversarial negative controls are verified in zero-float Python \texttt{Fraction} arithmetic (\texttt{verify.py}, \texttt{verify\_independent.py}). Erd\H{o}s Problem~\#142 remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Main Result and Frontier Context}
+
+Let $C_{4c} := \limsup_{N\to\infty}\log_2(N/r_3(N))/\sqrt{\log_2 N} = C_{\mathrm{nat}}/\sqrt{\ln 2}$. Following Behrend \cite{behrend1946}, Elsholtz--Hunter--Proske--Sauermann, Elsholtz--Roth, Gu \cite{gu2026}, Donahue \cite{donahue2026c4c}, and Kawane \cite{kawane2026b}, Table~\ref{tab:prog} summarizes the current upper-bound frontier on Entry~4c.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Recent upper bounds on Behrend's constant $C_{4c}$ (Entry~4c).}
+\label{tab:prog}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Certified $\lambda$ & $C_{4c}$ bound & Verification \\
+\midrule
+Gu \cite{gu2026} (Dec 14) & $14{,}512{,}951/25{,}000{,}000$ & $2.505333822^*$ & Exact Python \\
+Donahue \cite{donahue2026c4c} (Dec 15) & $72{,}564{,}793/125{,}000{,}000$ & $2.505332615^*$ & Lean 4.35 + Py \\
+Kawane \cite{kawane2026b} (Dec 15) & $4{,}644{,}147/8{,}000{,}000$ & $2.505332492^*$ & Dual Python \\
+\textbf{This work (Dec 16)} & $\mathbf{72{,}564{,}801/125{,}000{,}000}$ & $\mathbf{2.505332361}$ & \textbf{Lean 4.35 + Dual Py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Main Result]\label{thm:main}
+Let $\lambda = 72{,}564{,}801 / 125{,}000{,}000 = 0.580518408$. Then
+\[
+  C_{4c} \le \sqrt{8\log_2(1/\lambda)} < 2.505332361
+  \qquad\text{and}\qquad
+  C_{\mathrm{nat}} \le \sqrt{8\ln(1/\lambda)} < 2.085826010.
+\]
+\end{theorem}
+
+\section{Generalized $\sigma$-Asymmetric Construction and Lean 4.35.0 Core}
+
+Fix the exact rational parameters at grid resolution $n = 49{,}152$:
+\[
+  j_0 = 18{,}116, \quad j_1 = 20{,}701, \quad \mathrm{pieces} = 20, \quad \mathrm{step} = 22, \quad q = 440,
+\]
+\[
+  a = \frac{n}{4j_0}, \qquad B = \frac{n}{2j_1}, \qquad g = B - 2a, \qquad T = \frac{qB}{n}, \qquad r = \frac{j_0}{n} = \frac{1}{2(B - g)},
+\]
+\[
+  \kappa = \frac{68}{10{,}000}, \qquad d_0 = \frac{1}{500}, \qquad h_{\max} = \frac{61}{10{,}000}.
+\]
+For $t \in [0, T]$, define the affine shift $\delta(t) := d_0(1 - t/T) \ge 0$ (set to $0$ on unmarked ordinary rows $t = 0$) and marked slope $b(t) := B(1 - 3t) - 6\delta(t)$, with $b_{\min} := B(1-3T) - 6d_0 > 1.13$. For each state $(x, t, \sigma, h)$ with $\sigma \in \{1, -2\}$, $z := x + \sigma t$, $q_{\mathrm{shift}} := -g\sigma t/2$, define the $\sigma$-asymmetric marked upper endpoint
+\[
+  u_\sigma(x, t) := \frac{b(t) - g}{2} x - \sigma\delta(t),
+  \qquad
+  t'_\sigma(x, t) := \max\!\bigl(0, \min(T, \; b(t)x - \tfrac{1}{2} - 2\sigma\delta(t))\bigr),
+\]
+and $p := \max(h/2, \min(u_\sigma - 1/4, (T - gx)/2))$. On $t'_\sigma = 0$, child states inherit $h' = -\kappa\sigma' x$ (and $h' = 0$ when $t'_\sigma > 0$), with low branch $X' = X, \sigma' = 1, x' = gx + 2y - 1/3 - t'_\sigma$ and high branch $X' = \tau - 2X, \sigma' = -2, x' = -2gx + 8/3 - 4y + 2t'_\sigma$.
+
+\begin{lemma}[Generalized $\sigma$-Asymmetric Carry Exclusion, Lean 4.35.0 Verified]\label{lem:sigma}
+For all $a, B, t, \delta, \sigma, x$ with $g = B - 2a$, $b(t) = B(1-3t) - 6\delta$, $z = x + \sigma t$, $2q_{\mathrm{shift}} = -g\sigma t$, and $2u_\sigma = (b(t)-g)x - 2\sigma\delta$:
+\begin{equation}\label{eq:surplus}
+  2az - (2q_{\mathrm{shift}} + 2u_\sigma) = (Bt + 2\delta)(\sigma + 3x).
+\end{equation}
+Consequently (\texttt{Solution.t1\_sigma\_surplus}--\texttt{Solution.t4\_midpoint\_carry\_and\_height\_gap}, constructive axioms \texttt{[propext, Quot.sound]} only):
+\begin{enumerate}
+  \item In Case~1 ($t_1=t_2=t_3=t$, $\delta_1=\delta_2=\delta_3=\delta$, $\sum\sigma_i = \sum x_i = 0$), both $\sum q_{\mathrm{shift},i} = 0$ and $\sum(2az_i - 2q_{\mathrm{shift},i} - 2u_{\sigma_i}) = 0$.
+  \item In Case~2 ($\sigma_i = 1$, $t_i \ge 0$, $\delta_i \ge 0$, and $x_i \ge -1/3$ whenever $t_i > 0$), each term $(Bt_i + 2\delta_i)(1 + 3x_i) \ge 0$.
+  \item No triple in Lemma~1 can reach a high branch, low-branch children preserve $\sum z'_i = 0$ and $\sum h'_i \ge 0$, Lemma~2 midpoint carries force low--high--low with zero-sum children, and Lemma~3 gives $w_X^2 + w_Z^2 - 2w_Y^2 > 0$ whenever $w_Y > -1/4$.
+\end{enumerate}
+\end{lemma}
+
+\section{Support-Restricted $\chi$-Envelopes and Exact Child-Memory Bound}
+
+\begin{proposition}[Sharpened 1D Operator Reduction]\label{prop:red}
+Across every state $(x, t, \sigma, h)$ with $t'_\sigma = 0$, every generated child memory satisfies
+\[
+  |h'| \le \max\!\left(\frac{\kappa}{2},\; \frac{\kappa(1 + 4d_0)}{b_{\min}}\right) \le h_{\max} = \frac{61}{10{,}000}.
+\]
+Furthermore, define the continuous, $t$-independent piecewise-linear ramps $\phi_{\mathrm{low}}(x)$ (vanishing on $x \le -30/100$, linear on $[-30/100, -28/100]$, equal to $1$ on $x \ge -28/100$) and $\phi_{\mathrm{hi}}(x)$ (vanishing on $x \le 9/100$, linear on $[9/100, 11/100]$, equal to $1$ on $x \ge 11/100$). Then for every $t \in [0, T]$ and both $\sigma \in \{1, -2\}$:
+\begin{itemize}
+  \item For $x \le -28/100$, $U_\sigma(x) \le b_{\min}(-28/100) + 4d_0 + 2/3 < r$, so the low-branch interval $[A_\sigma, U_\sigma]$ is strictly disjoint from the $\chi$-support $[r, r + |h'|/(B-g)]$.
+  \item For $x \le 11/100$, $E_\sigma(x) \ge 2/3 - 2B(11/100) - 8d_0 > r + 2\kappa(11/100)/(B-g)$, so the high-branch interval $[E_\sigma, D_\sigma]$ is strictly disjoint from the $\chi$-support $[r, r + 2\kappa x/(B-g)]$.
+\end{itemize}
+Replacing the constant $\chi$-weights of \cite{donahue2026c4c} by $\chi_{\mathrm{eff}}(x) = \chi_{\mathrm{low}}\phi_{\mathrm{low}}(x) + \chi_{\mathrm{hi}}\phi_{\mathrm{hi}}(x)$ preserves continuity of $R_B^* W$, adds $< 10^{-3}$ to $\mathrm{Lip}((R_B^*W)')$ and $< 5\times 10^{-6}$ to any upward derivative jump, and reduces the chord allowance (paired with the verified $S(r) < 11/50$) so that $\Lambda - \lambda = 9.6\times 10^{-9}$ suffices at $n = 49{,}152$.
+\end{proposition}
+
+All 25 rational geometry, $h_{\max}$, $t$-uniform $\chi$-disjointness, chord-allowance, and $-b'(t) > 2.4$ inequalities are verified in \texttt{Solution.t6\_geometry\_and\_disjointness}. On every marked subinterval $(t_j, t_{j+1})$, $b(t)$ and $2\sigma\delta(t)$ are affine in $t$, and the change of variables $y = b(t)x - 2\sigma\delta(t)$ removes the $b(t)$ prefactor; the exact lower-endpoint second derivative $-\frac{3}{4\lambda}\cdot\frac{2}{5}(\frac{2}{3}B^2 + \frac{1}{3}(B-6d_0/T)^2) < -0.48$ plus the negative interior curvature yields $(b\widehat{G})'' \in [-0.549, -0.545] < -1/2$ across all 41 fine knots/midpoints, dominating the cross term $2(-b')\lambda H' \le 2(2.44)(0.581)(0.07) < 0.20$ and ensuring concavity of $b(t)[\widehat{G}(t) - \lambda H(t)]$ on each piece.
+
+\section{Verification Receipts and Honest Epistemic Boundaries}
+
+\begin{itemize}
+  \item \textbf{Zero-Mathlib Lean 4.35.0 (\texttt{lean/}):} \texttt{lake build} (9/9 jobs), \texttt{VerifyAxioms.lean} (8/8 audited declarations strictly in \texttt{[propext, Quot.sound]}, zero \texttt{Classical.choice}, zero \texttt{sorry}, zero \texttt{native\_decide}), and \texttt{lake env leanchecker --fresh Solution} (EXIT 0).
+  \item \textbf{Dual Zero-Float Python Verifiers:} \texttt{verify.py --controls} certifies all $45{,}278$ ordinary grid nodes, affine slope cells, $1{,}329$ continuum $S$-proxy breakpoints, $21$ mark knots ($\lfloor 10^{12}\widehat{G}(T)\rfloor = 580{,}518{,}408{,}307$), and rejects $6/6$ adversarial negative controls. \texttt{verify\_independent.py} checks $1{,}000$ exact-\texttt{Fraction} Case-1/Case-2 carry triples, matches \texttt{witness\_sha256} bit-for-bit, verifies strict positive slack on all $20$ subinterval midpoints, confirms 41-point concavity $(b\widehat{G})'' < -1/2$, and cross-checks the 30-term $\operatorname{atanh}$ log bound.
+  \item \textbf{Honest Verification Boundary:} The continuous Fubini / Green--Wolf measure-theoretic transfer from $\mathbb{T}^d$ to $\{1,\dots,N\}$ follows \cite[Sections~6--7]{gu2026} and is prose-checked rather than formalized in Lean; the $45{,}278$-node witness iteration and breakpoint checks are certified in exact rational Python arithmetic. No independent third-party replay is claimed yet, and Erd\H{o}s Problem~\#142 remains open.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{behrend1946} F.~A.~Behrend, \emph{On sets of integers which contain no three terms in arithmetical progression}, Proc.\ Nat.\ Acad.\ Sci.\ USA \textbf{32} (1946), 331--332.
+\bibitem{gu2026} A.~Gu, \emph{Three-term progression-free sets keeping the state of the previous row}, \texttt{teorth/optimizationproblems} PR~\#840, Dec 14, 2026.
+\bibitem{donahue2026c4c} A.~S.~Donahue, \emph{Refined row-state memory certification for the Behrend constant ($C_{4c} < 2.505332615$)}, \texttt{erdos-142-atlas @ 9d361001}, Dec 15, 2026.
+\bibitem{kawane2026b} R.~R.~Kawane, \emph{A $\sigma$-asymmetric marked previous-row construction and second-order memory reduction for the Behrend constant ($C_{4c} < 2.505332492$)}, Zenodo \texttt{doi:10.5281/zenodo.25235911}, Dec 15, 2026.
+\end{thebibliography}
+
+\end{document}
