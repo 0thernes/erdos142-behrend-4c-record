@@ -35,13 +35,25 @@ consumers of the [comparator](lean/comparator.json).
 
 ## How to evaluate the evidence
 
+Section 3 of the [paper](paper/main.pdf) adapts the
+[Atlas chord argument](https://github.com/0thernes/erdos-142-atlas/blob/4beb96c1adeff6d0e4584f47be1ac38ed585bc6b/lab/behrend_4c_world_record/paper/main.tex)
+to the shifted model with two ramps. It extends the **ordinary row
+formula** from 45,278 nodes to the whole ordinary interval. Its hypotheses
+include bounds on the witness and on the derivative of the auxiliary
+primitive at the cap. The earlier estimate of less than 0.000005 for a
+ramp jump was false. At −0.28 the jump equals 0.000007493321472.
+The cap crossings and ramp corners occupy six different cells, so the
+allowance of 1/4300 per cell still suffices. Python checks the scalar
+bounds and cell separation. The interpolation proof is on paper.
+The reduction from the tower to this formula remains a separate question.
+
 | Evidence | Coverage | Limit |
 |---|---|---|
 | [Lean 4.35.0](lean/VerifyAxioms.lean) | T1–T4 give integer identities and conditional carry implications. T5–T6 check rational comparisons. Eight declarations have [recorded dependencies](lean/AXIOMS.txt). | The logarithm argument, the real geometry and the transfer to integers lie outside these statements. |
 | [Primary checker](verify.py) | Generates a 65,537-entry witness and tests all 45,278 ordinary rows, 1,329 proxy points, 21 marked knots, slope and density bounds. | Correctness of the operator as a model of the construction is a separate question. |
 | [Second checker](verify_independent.py) | Recomputes every ordinary inequality by direct integration. Tests 1,000 carry examples, a 30-term log estimate and all 20 marked midpoints. | It reuses the primary witness generator and marked integral routine. |
 | [Marked grid](mark_grid/README.md) | Integrates the marked rows by rational moments. Compares all 41 values against the primary calculation as exact fractions. | It shares the input witness and the model. Finite differences only constrain the sampled values. |
-| [Paper, section 4](paper/main.pdf) | Gives a sufficient interpolation condition and an explicit perturbation invisible to the samples. | The 39 second differences cannot certify pointwise curvature. |
+| [Paper, section 4](paper/main.pdf) | Gives a sufficient marked interpolation condition and an explicit perturbation invisible to the samples. | The 39 second differences cannot certify pointwise curvature. |
 
 The two ordinary-row implementations use different numerical formulas for the
 same proposed operator. Both pin the SHA-256 of the ASCII witness entries joined by

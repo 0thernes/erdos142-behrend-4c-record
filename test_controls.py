@@ -15,6 +15,28 @@ import verify_independent as cross
 
 
 class Controls(unittest.TestCase):
+    def test_ordinary_cusp_and_ramp_endpoint(self):
+        v = verify
+        jump = v.kappa**2 * v.XL1**2 * v.chi_low_c / (v.XL1 - v.XL0)
+        self.assertEqual(jump, v.Q(29270787, 3906250000000))
+        self.assertGreater(jump, v.Q(5, 10**6))
+        self.assertLess(jump, v.Q(1, 4300))
+        self.assertEqual(-2 * v.kappa**2 * v.mixed_coeff, v.Q(-84677, 3125000000000))
+        v.geometry()
+
+    def test_ordinary_cuts_cannot_share_a_cell(self):
+        v = verify
+        cap = (v.hi - v.r) / (2 * v.B)
+        with self.assertRaisesRegex(ArithmeticError, "ordinary cuts share a cell"):
+            v.ordinary_chord(v.lam, v.aux, v.b0, cap + v.Q(1, 100 * v.n))
+
+    def test_ordinary_ramp_slope_and_chord_budget(self):
+        v = verify
+        with self.assertRaisesRegex(ArithmeticError, "ramp slope bound"):
+            v.ordinary_chord(v.lam, v.aux, v.b0, v.Q(1, 10))
+        with self.assertRaisesRegex(ArithmeticError, "chord allowance"):
+            v.ordinary_chord(v.lam, v.lam, v.b0, v.XH1)
+
     def test_optimized_python_cannot_skip_assertions(self):
         proc = subprocess.run([sys.executable, "-I", "-B", "-O", str(ROOT / "verify_independent.py")],
                               capture_output=True, text=True, timeout=10)

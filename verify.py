@@ -15,7 +15,7 @@ Numerical comparisons with [Gu2026] (2.505333822*), [Don2026-4c] (2.505332615*),
   2. Continuous t-uniform support-restricted chi-triangle ramps phi_low(x) on [-30/100, -28/100]
      and phi_hi(x) on [9/100, 11/100], eliminating spurious chi penalties outside the actual
      support around s = r for all t in [0, T] and both sigma in {1, -2}.
-  3. Exact sharp child-memory bound |h| <= h_max = 61/10000 >= max(kappa/2, kappa*(1+4*d0)/b_min),
+  3. Child-memory parameter h_max = 61/10000 >= max(kappa/2, kappa*(1+4*d0)/b_min),
      affine slope envelope W'(s) <= b0 + b1*s on [A_lo, A_hi], and continuum linear S-proxy
      verified across all exact breakpoints of W(g*s - 1/3) plus exact quadratic sag.
   4. Jointly optimized n = 49,152 exact rational grid (j0 = 18116, j1 = 20701, pieces = 20,
@@ -62,11 +62,11 @@ knots = [i * T / pieces for i in range(pieces + 1)]
 XL0, XL1 = Q(-30, 100), Q(-28, 100)
 XH0, XH1 = Q(9, 100), Q(11, 100)
 
-# Exact sharp child-memory envelope
+# Child-memory envelope used by the proposed model
 b_min = B * (1 - 3 * T) - 6 * d0
 h_max = Q(61, 10000)
 
-# Analytic tightening constants (all verified rigorously against final witness W!)
+# Parameters of the ordinary row formula and the proposed reduction
 b0 = Q(1292, 1000)
 b1 = Q(84, 100)
 alpha0 = Q(26759, 100000)
@@ -108,6 +108,42 @@ def phi_ramp(x: Q, x0: Q, x1: Q) -> Q:
     return (x - x0) / (x1 - x0)
 
 
+def ordinary_chord(lam_v: Q, aux_v: Q, b0_v: Q, xh1_v: Q) -> None:
+    """Scalar hypotheses for the ordinary interpolation proof in section 3."""
+    need(-n * L == 24576 and n * (r - L) == 42692, "ordinary grid alignment")
+    need(-2 * kappa**2 * mixed_coeff == Q(-84677, 3125000000000), "cusp at zero")
+    need(L < XL0 < XL1 < 0 < XH0 < xh1_v < r, "ramp ordering")
+    x_minus, x_plus = (r - hi) / B, (hi - r) / (2 * B)
+    cuts = [x_minus, x_plus, XL0, XL1, XH0, xh1_v]
+    cells = [n * (x - L) // 1 for x in cuts]
+    need(len(set(cells)) == 6, "ordinary cuts share a cell")
+
+    # The start of each ramp contributes a downward jump, its end an
+    # upward one. Each cap crossing and ramp corner is in a separate cell.
+    low = chi_low_c / (XL1 - XL0)
+    high = chi_hi_c / (xh1_v - XH0)
+    need(max(low, high) < 5, "ramp slope bound")
+    up = (kappa * (hi - r) * Q(11, 50) / 2,
+          kappa**2 * XL1**2 * low, kappa**2 * xh1_v**2 * high)
+    need(max(up) < Q(1, 4300), "ordinary upward jump budget")
+
+    # Apply the separate W, Lip(W) and S(r) tests below on [-1/2,r].
+    mag = kappa * (abs(p1) + abs(p2) / 2) / 2
+    need(mag < Q(3, 20) and 1 + mag < 2 * lam_v, "0 < S < 1")
+    need(Q(108, 100) * abs(g) + kappa * (abs(p1) + abs(p2)) < 2 * lam_v / 5,
+         "smooth S slope")
+    gamma = lambda y: (b0_v + b1 * (h_max + lo + g * y)) / (4 * lam_v)
+    need(0 < gamma(r) < gamma(L) < Q(1, 2) and abs(b1 * g) < 4 * lam_v / 10,
+         "gamma range and slope")
+    need(Q(3, 4) + chi_low_c + chi_hi_c < 1, "quadratic charge bound")
+    correction = (kappa / 2 * (8 * B + 3 * B**2 / 5)
+                  + kappa**2 * (2 + 2 * (5 * B / 4 + 5) + 9 * B**2 / 80))
+    need(correction < Q(20, 100), "smooth correction bound")
+    need(Q(108, 100) * 3 * B**2 + Q(20, 100) <= Q(477, 100), "smooth row bound")
+    need(Q(477, 100 * 8 * n * n) + Q(1, 4300 * 4 * n) <= Q(3, 20) * (aux_v - lam_v),
+         "chord allowance")
+
+
 def geometry(
     lam_v: Q = lam,
     aux_v: Q = aux,
@@ -133,10 +169,7 @@ def geometry(
     need(c_chi / (4 * (B - g)) <= chi_low_c, "chi_low_c bound")
     need(c_chi / (2 * (B - g)) <= chi_hi_c, "chi_hi_c bound")
     need(eps_m * (Q(13, 144) + r * r / 2) <= mixed_coeff, "mixed_coeff bound")
-    # Chord allowance (with exact S(r) < 11/50 and continuous chi ramps adding < 0.001 to Lip and < 5e-6 to jump):
-    need(Q(108, 100) * 3 * B * B + Q(20, 100) <= Q(477, 100), "Lip((R_B*W)') <= 4.77")
-    need(kappa * (hi - r) * Q(11, 50) / 2 + Q(5, 10**6) < Q(1, 4300), "upward jump < 1/4300")
-    need(Q(477, 100 * 8 * n * n) + Q(1, 4300 * 4 * n) <= Q(3, 20) * (aux_v - lam_v), "chord allowance")
+    ordinary_chord(lam_v, aux_v, b0_v, xh1_v)
     need(3 * B - 6 * d0_v / T > Q(24, 10), "-b'(t) > 2.4")
     need(b0_v > 0 and b1 > 0, "affine slope signs")
 
@@ -374,7 +407,7 @@ def build_and_verify(
     need(eps_needed <= eps_m, "continuum linear-proxy eps_m bound failed")
 
     # Continuum check #3: S(r) < 11/50 and W <= 0.42 on [A_lo, A_hi]
-    need(eval_S(r) < Q(11, 50), "S(r) < 11/50")
+    need(0 < eval_S(r) < Q(11, 50), "0 < S(r) < 11/50")
     need(max(w[i_lo : i_hi + 1]) * 100 <= 42 * unit, "W <= 0.42 on [A_lo, A_hi]")
 
     # Continuum check #4: local chi density bound
@@ -384,6 +417,8 @@ def build_and_verify(
     A_chi_hi = g * x_chi_lo + lo + h_max
     ic_lo = int((A_chi_lo - L) * n)
     ic_hi = int(-(-(A_chi_hi - L) * n // 1))
+    need(L <= A_chi_lo <= A_chi_hi <= R and 0 <= ic_lo <= ic_hi <= last,
+         "chi grid range")
     w_chi_max = Q(max(w[ic_lo : ic_hi + 1]), unit)
     S_chi_max = alpha0 + alpha1 * A_chi_lo + res_S_exact
     chi_value = (w_chi_max + h_max * S_chi_max) / (2 * lam_v)
