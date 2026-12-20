@@ -13,6 +13,7 @@ jobs:
         run: |
           python3 -I -B check_release.py
           python3 -I -B test_controls.py
+          python3 -I -B -O mark_grid/test_replay.py
       - name: Install the pinned Lean toolchain
         working-directory: lean
         run: |
@@ -29,12 +30,18 @@ jobs:
           diff -u AXIOMS.txt "$RUNNER_TEMP/actual.txt"
           lake env leanchecker --fresh Solution
   finite:
-    name: Replay both rational checks and all six negative controls
+    name: Replay rational checks, six negative controls and marked grid
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -I -B verify.py --controls
+      - name: Generate witness and run negative controls
+        run: python3 -I -B verify.py --controls --witness-out "$RUNNER_TEMP/nodes.txt"
+      - name: Integrate marked grid by moments and compare exact fractions
+        run: |
+          set -euo pipefail
+          python3 -I -B -O mark_grid/replay.py "$RUNNER_TEMP/nodes.txt"
+          python3 -I -B -O mark_grid/compare.py "$RUNNER_TEMP/nodes.txt"
       - run: python3 -I -B verify_independent.py
   paper:
     name: Rebuild the preprint and check references

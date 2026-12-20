@@ -25,6 +25,7 @@ Decisions use exact rationals. Timing and formatted diagnostics are approximate.
 Run:
     python3 -I -B verify.py
     python3 -I -B verify.py --controls
+    python3 -I -B verify.py --witness-out nodes.txt
 """
 from __future__ import annotations
 
@@ -471,7 +472,13 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Replay the finite marked-tower checks")
     parser.add_argument("--controls", action="store_true")
+    parser.add_argument("--witness-out", help="Write the verified v2 nodes to a new file")
     opts = parser.parse_args()
-    build_and_verify()
+    result = build_and_verify()
     if opts.controls:
         run_negative_controls()
+    if opts.witness_out is not None:
+        data = "\n".join(map(str, result["w"])).encode("ascii")
+        need(hashlib.sha256(data).hexdigest() == EXPECTED_WITNESS, "wrong witness for export")
+        with open(opts.witness_out, "xb") as stream:
+            stream.write(data)

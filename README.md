@@ -31,6 +31,7 @@ consumers of the [comparator](lean/comparator.json).
 | [Lean 4.35.0](lean/VerifyAxioms.lean) | T1–T4 give integer identities and conditional carry implications. T5–T6 check rational comparisons. Eight declarations have [recorded dependencies](lean/AXIOMS.txt). | The logarithm argument, the real geometry and the transfer to integers lie outside these statements. |
 | [Primary checker](verify.py) | Generates a 65,537-entry witness and tests all 45,278 ordinary rows, 1,329 proxy points, 21 marked knots, slope and density bounds. | Correctness of the operator as a model of the construction is a separate question. |
 | [Second checker](verify_independent.py) | Recomputes every ordinary inequality by direct integration. Tests 1,000 carry examples, a 30-term log estimate and all 20 marked midpoints. | It reuses the primary witness generator and marked integral routine. |
+| [Marked grid](mark_grid/README.md) | Integrates the marked rows by rational moments. Compares all 41 values against the primary calculation as exact fractions. | It shares the input witness and the model. Finite differences only constrain the sampled values. |
 | [Paper, section 4](paper/main.pdf) | Gives a sufficient interpolation condition and an explicit perturbation invisible to the samples. | The 39 second differences cannot certify pointwise curvature. |
 
 The two ordinary-row implementations use different numerical formulas for the
@@ -41,14 +42,19 @@ a single LF, without a final LF, to
 ## Reproduce the checks
 
 Use a clean Git checkout with Python 3.12, Git, elan and the toolchain specified
-in [lean-toolchain](lean/lean-toolchain). The two Python replays use only the
-standard library. Keep assertions enabled. The commands below use a POSIX shell.
+in [lean-toolchain](lean/lean-toolchain). The Python replays use only the
+standard library. Keep assertions enabled for the second checker. The marked
+grid also runs with assertions disabled. The commands below use a POSIX shell.
 
 ```bash
 set -eu
 python3 -I -B check_release.py
 python3 -I -B test_controls.py
-python3 -I -B verify.py --controls
+python3 -I -B -O mark_grid/test_replay.py
+witness_dir=$(mktemp -d)
+python3 -I -B verify.py --controls --witness-out "$witness_dir/nodes.txt"
+python3 -I -B -O mark_grid/replay.py "$witness_dir/nodes.txt"
+python3 -I -B -O mark_grid/compare.py "$witness_dir/nodes.txt"
 python3 -I -B verify_independent.py
 (
   cd lean
