@@ -1,6 +1,8 @@
-INDEPENDENT CROSS-CHECK PASS (61.05s)!
+The second checker shares witness generation and marked integration with verify.py.
+FINITE CROSS-CHECK PASS (97.11s)!
+  ordinary rows by direct integration: 45278/45278
   exact-Fraction carry triples verified: 1000/1000 (500 Case-1 + 500 Case-2)
   witness_sha256 matched bit-for-bit:    f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2
   20/20 subinterval midpoints strictly positive: min slack = +2.5140047775e-08
-  41-point fine (b*G_hat)'' range:       [-0.549025, -0.544873] (< -0.5)
+  39 scaled second differences on 41 samples:       [-0.549025, -0.544873] (< -0.5)
   30-term independent atanh bracket:     C_4c < 2.505332361, C_nat < 2.085826010 PASS

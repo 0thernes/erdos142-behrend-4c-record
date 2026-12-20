@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Alexander Stephen Donahue
-"""Exact zero-float rational certificate for the Behrend 4c world record (v2):
+"""Finite rational checks for a candidate Behrend 4c bound (v2):
     lambda = 72,564,801 / 125,000,000 = 0.580518408
     C_4c <= sqrt(8 * log_2(125,000,000 / 72,564,801)) < 2.505332361
     C_nat <= sqrt(8 * ln(125,000,000 / 72,564,801)) < 2.085826010
 
-Strictly improves [Gu2026] (2.505333822*), [Don2026-4c] (2.505332615*), and
+Numerical comparisons with [Gu2026] (2.505333822*), [Don2026-4c] (2.505332615*), and
 [Kaw2026b] (2.505332492*, lambda = 4644147/8000000 = 0.580518375) by combining:
   1. Sigma-asymmetric marked upper endpoint u_sigma(x, t) = (b(t) - g)*x/2 - sigma*delta(t)
      with linear delta(t) = d0*(1 - t/T), b(t) = B*(1 - 3*t) - 6*delta(t), d0 = 1/500,
@@ -21,7 +21,7 @@ Strictly improves [Gu2026] (2.505333822*), [Don2026-4c] (2.505332615*), and
   4. Jointly optimized n = 49,152 exact rational grid (j0 = 18116, j1 = 20701, pieces = 20,
      step = 22, q = 440, kappa = 68/10000, d0 = 1/500).
 
-Standard library only; zero floating-point arithmetic in any verification step.
+Decisions use exact rationals. Timing and formatted diagnostics are approximate.
 Run:
     python3 -I -B verify.py
     python3 -I -B verify.py --controls
@@ -383,9 +383,11 @@ def build_and_verify(
     A_chi_hi = g * x_chi_lo + lo + h_max
     ic_lo = int((A_chi_lo - L) * n)
     ic_hi = int(-(-(A_chi_hi - L) * n // 1))
-    w_chi_max = max(w[ic_lo : ic_hi + 1]) / unit
+    w_chi_max = Q(max(w[ic_lo : ic_hi + 1]), unit)
     S_chi_max = alpha0 + alpha1 * A_chi_lo + res_S_exact
-    need((w_chi_max + h_max * S_chi_max) / (2 * lam_v) <= c_chi, "chi bound failed")
+    chi_value = (w_chi_max + h_max * S_chi_max) / (2 * lam_v)
+    need(isinstance(chi_value, Q), "inexact chi comparison")
+    need(chi_value <= c_chi, "chi bound failed")
 
     # Check H' <= 7/100 and mark inequalities G_hat(t_j) >= lam*H(t_j)
     h_knots = w[first : first + q + 1 : step]
@@ -398,7 +400,7 @@ def build_and_verify(
     dt_k = T / pieces
     bG = [b_of(tk, d0_v) * y for tk, y in zip(knots, vals)]
     bG_dd = [(bG[j + 1] - 2 * bG[j] + bG[j - 1]) / (dt_k * dt_k) for j in range(1, pieces)]
-    need(max(bG_dd) < -Q(1, 2), "(b*G_hat)'' < -1/2 across all interior knots")
+    need(max(bG_dd) < -Q(1, 2), "second differences must be below -1/2")
 
     # Exact 24-term Taylor logarithm certificate
     def logarithm(x: Q) -> tuple[Q, Q]:
@@ -419,75 +421,57 @@ def build_and_verify(
     c4c_floor_12 = isqrt(int(c4c_sq_ub * 10**24 // 1))
     cnat_floor_12 = isqrt(int(cnat_sq_ub * 10**24 // 1))
     if verbose:
-        print(f"PASS ({elapsed:.2f}s) — Zero-Float Exact Rational Certificate Verified!")
+        need(witness_sha256 == EXPECTED_WITNESS, "baseline witness mismatch")
+        print(f"PASS ({elapsed:.2f}s) - finite rational checks")
+        print(f"  exact chi slack = {c_chi - chi_value}")
         print(f"  n = {n}, j0 = {j0}, j1 = {j1}, pieces = {pieces}, step = {step}, kappa = {kappa}, d0 = {d0_v}")
         print(f"  witness_sha256 = {witness_sha256}")
         print(f"  lambda = {lam_v} = {float(lam_v):.12f}")
         print(f"  floor(10^12 G_hat(T)) = {gt_floor_12}")
-        print(f"  continuum S-proxy breakpoints checked = {len(break_pts)}, res_S_exact <= {float(res_S_exact):.8f}")
+        print(f"  continuum S-proxy breakpoints checked = {len(break_pts)}, res_S_exact (rounded) = {float(res_S_exact):.8f}")
         print(f"  eps_needed = {float(eps_needed):.8f} <= {float(eps_m):.8f}")
-        print(f"  (b*G_hat)'' interior range = [{float(min(bG_dd)):.6f}, {float(max(bG_dd)):.6f}] (< -0.5)")
+        print(f"  19 scaled second differences = [{float(min(bG_dd)):.6f}, {float(max(bG_dd)):.6f}] (< -0.5)")
         print(f"  C_4c  < {target_c4c_num / TARGET_C4C_DEN:.9f}  (strict 12-dec UB {(c4c_floor_12 + 1) / 10**12:.12f})")
         print(f"  C_nat < {TARGET_CNAT_NUM / TARGET_C4C_DEN:.9f}  (strict 12-dec UB {(cnat_floor_12 + 1) / 10**12:.12f})")
-        print(f"  Beat vs [Kaw2026b] (2.505332492*): delta_lambda = +{(float(lam_v)-0.580518375)*1e8:.3f}e-8, delta_C4c = -{(2.505332492 - target_c4c_num/TARGET_C4C_DEN)*1e7:.3f}e-7")
+        print(f"  Numerical comparison with [Kaw2026b] (2.505332492*): delta_lambda = +{(float(lam_v)-0.580518375)*1e8:.3f}e-8, delta_C4c = -{(2.505332492 - target_c4c_num/TARGET_C4C_DEN)*1e7:.3f}e-7")
     return {
         "w": w,
         "witness_sha256": witness_sha256,
         "gt_floor_12": gt_floor_12,
-        "c4c_ub_12": (c4c_floor_12 + 1) / 10**12,
-        "cnat_ub_12": (cnat_floor_12 + 1) / 10**12,
+        "c4c_ub_12": Q(c4c_floor_12 + 1, 10**12),
+        "cnat_ub_12": Q(cnat_floor_12 + 1, 10**12),
         "breakpoints_checked": len(break_pts),
     }
 
 
+EXPECTED_WITNESS = "f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2"
+
+
 def run_negative_controls() -> None:
-    print("\n=== RUNNING 6 ADVERSARIAL NEGATIVE CONTROLS ===")
-    # Control 1: unreachable lambda (+1e-8) -> must fail marks
-    try:
-        build_and_verify(lam_v=lam + Q(1, 10**8), aux_v=aux + Q(1, 10**8), verbose=False)
-        raise RuntimeError("Control 1 unexpectedly passed!")
-    except ArithmeticError as exc:
-        print(f"  [CONTROL 1 REJECTED OK] unreachable lambda (+1e-8): {exc}")
-
-    # Control 2: witness node tamper (+10^13) -> must fail fixedpoint
-    try:
-        build_and_verify(tamper_w_idx=10000, verbose=False)
-        raise RuntimeError("Control 2 unexpectedly passed!")
-    except ArithmeticError as exc:
-        print(f"  [CONTROL 2 REJECTED OK] witness node tamper: {exc}")
-
-    # Control 3: invalid affine slope (b0 - 1/100) -> must fail affine slope check
-    try:
-        build_and_verify(b0_v=b0 - Q(1, 100), verbose=False)
-        raise RuntimeError("Control 3 unexpectedly passed!")
-    except ArithmeticError as exc:
-        print(f"  [CONTROL 3 REJECTED OK] invalid affine slope b0 - 0.01: {exc}")
-
-    # Control 4: invalid chi high-branch ramp XH1 = 15/100 -> must fail disjointness geometry
-    try:
-        build_and_verify(xh1_v=Q(15, 100), verbose=False)
-        raise RuntimeError("Control 4 unexpectedly passed!")
-    except ArithmeticError as exc:
-        print(f"  [CONTROL 4 REJECTED OK] invalid chi disjointness XH1=0.15: {exc}")
-
-    # Control 5: invalid negative sigma-asymmetry d0 = -1/500 -> must fail d0 >= 0 geometry
-    try:
-        build_and_verify(d0_v=-Q(1, 500), verbose=False)
-        raise RuntimeError("Control 5 unexpectedly passed!")
-    except ArithmeticError as exc:
-        print(f"  [CONTROL 5 REJECTED OK] negative d0=-1/500: {exc}")
-
-    # Control 6: overclaimed C_4c target 2.505332360 -> must fail Taylor log conversion
-    try:
-        build_and_verify(target_c4c_num=2505332360, verbose=False)
-        raise RuntimeError("Control 6 unexpectedly passed!")
-    except ArithmeticError as exc:
-        print(f"  [CONTROL 6 REJECTED OK] overclaimed C_4c < 2.505332360: {exc}")
-
-    print("ALL 6/6 NEGATIVE CONTROLS REJECTED AS REQUIRED.")
+    cases = [
+        (dict(lam_v=lam + Q(1, 10**8), aux_v=aux + Q(1, 10**8)), "marks G_hat(t_j) >= lam*H(t_j) failed"),
+        (dict(tamper_w_idx=10000), "fixedpoint R_B^* W >= aux*W failed"),
+        (dict(b0_v=b0 - Q(1, 100)), "affine slope failed at cell 5523"),
+        (dict(xh1_v=Q(15, 100)), "high-branch chi disjointness on x <= XH1"),
+        (dict(d0_v=-Q(1, 500)), "d0 range"),
+        (dict(target_c4c_num=2505332360), "C_4c target bound failed"),
+    ]
+    for i, (change, expected) in enumerate(cases, 1):
+        try:
+            build_and_verify(verbose=False, **change)
+        except ArithmeticError as error:
+            if type(error) is not ArithmeticError or str(error) != expected:
+                raise RuntimeError(f"Control {i} rejected for the wrong reason") from error
+            print(f"Control {i} correctly rejected: {error}", flush=True)
+        else:
+            raise RuntimeError(f"Control {i} unexpectedly passed")
 
 
 if __name__ == "__main__":
-    build_and_verify(verbose=True)
-    if "--controls" in sys.argv:
+    import argparse
+    parser = argparse.ArgumentParser(description="Replay the finite marked-tower checks")
+    parser.add_argument("--controls", action="store_true")
+    opts = parser.parse_args()
+    build_and_verify()
+    if opts.controls:
         run_negative_controls()

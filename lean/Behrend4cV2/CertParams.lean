@@ -6,21 +6,13 @@ public import Behrend4cV2.RatMath
 /-!
 # Exact Rational Geometry, σ-Asymmetry, χ-Support Disjointness & Taylor Log Certificate
 
-Proves inside the Lean 4.35.0 kernel (zero Mathlib, zero `sorry`, zero `native_decide`,
-strictly constructive axioms `[propext, Quot.sound]`):
-1. All 21 rational parameter, geometry, σ-asymmetric marked-endpoint, exact `h_max`,
-   t-uniform low/high `χ`-ramp disjointness (`XL1 = -28/100`, `XH1 = 11/100`),
-   mixed-error, Lipschitz, upward-jump, chord-allowance, and concavity inequalities
-   for the new Behrend 4c world record:
-   `n = 49152`, `j₀ = 18116`, `j₁ = 20701`, `pieces = 20`, `step = 22`, `q = 440`,
-   `κ = 68/10000`, `d₀ = 1/500`, `λ = 72564801/125000000 = 0.580518408`,
-   `Λ = 5805184176/10^10`.
-2. Strict improvement over `[Gu2026]` (`2.505333822`), `[Don2026-4c]` (`2.505332615`),
-   and `[Kaw2026b]` (`2.505332492`, `λ = 4644147/8000000 = 0.580518375`).
-3. Exact 10-term `atanh` Taylor series upper bound on `ln(1/λ)` and lower bound on `ln 2`,
-   proving:
-   - `8 * ln_ub(1/λ) < (2505332361 / 10^9)^2 * ln_lb(2)` (`C_4c < 2.505332361`),
-   - `8 * ln_ub(1/λ) < (2085826010 / 10^9)^2` (`C_nat < 2.085826010`).
+For the marked-tower parameters at λ = 72564801/125000000, the declarations
+check rational comparisons for the geometry, three reference rates and
+the expressions built from a ten-term series and a rational tail estimate.
+Their names are retained for compatibility with the original comparator.
+
+The interpretation as real logarithms, interpolation between marked samples,
+continuous estimates and transfer to integers are outside this module.
 -/
 
 @[expose] public section
@@ -76,9 +68,7 @@ theorem beats_prior_records :
   ⟨lt_of_ltB (by decide), lt_of_ltB (by decide), lt_of_ltB (by decide),
    lt_of_ltB (by decide), lt_of_ltB (by decide), lt_of_ltB (by decide)⟩
 
-/-- All 21 parameter, σ-asymmetry, `h_max`, `t`-uniform low/high `χ`-ramp disjointness,
-mixed-error, Lipschitz, upward-jump, chord-allowance, and slope-concavity inequalities
-verified purely inside the Lean 4.35.0 kernel. -/
+/-- Rational tests for the parameter choices in the geometry and error estimates. -/
 theorem geometry_and_disjointness_verified :
     (mkQ 2 3 <q qA) ∧ (qA <q mkQ 7 10) ∧
     (mkQ (-17) 100 <q qG) ∧ (qG <q mkQ (-4) 25) ∧
@@ -144,7 +134,7 @@ theorem lnInvLam_tail_denom_ok :
     oneMinusZ2 * mkQ oneMinusZ2.den oneMinusZ2.num.natAbs (by decide) ≈ ofNat 1 :=
   eqv_of_eqvB (by decide)
 
-/-- **Headline Kernel Conversion Theorem (`C_4c < 2.505332361` and `C_nat < 2.085826010`):**
+/-- **Rational comparison for the candidate coefficients.**
 Proves purely inside the Lean 4.35.0 kernel (zero `native_decide`, zero Mathlib) that
 `8 * ln_ub(1/λ) < (2505332361 / 10^9)^2 * ln_lb(2)` and
 `8 * ln_ub(1/λ) < (2085826010 / 10^9)^2`. -/

@@ -1,5 +1,5 @@
 name = "behrend_4c_v2"
-version = "1.0.0"
+version = "1.0.2"
 defaultTargets = ["Behrend4cV2", "Solution"]
 
 [leanOptions]

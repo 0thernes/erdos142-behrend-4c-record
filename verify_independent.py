@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Alexander Stephen Donahue
-"""Clean-room independent second verifier (zero-float, works under `python3 -I -B`).
+"""Cross-check the finite marked-tower witness.
 
-Independently verifies:
-  1. 1,000 exact-Fraction Case-1 & Case-2 sigma-asymmetric carry triples confirming
-     2*a*z - (2*q + 2*u_sigma) = (B*t + 2*delta(t))*(sigma + 3*x) >= 0 and exact Case-1 cancellation.
-  2. Independent clean-room exact rational fixed-point verification and witness_sha256 match.
-  3. All 20 subinterval midpoints t_{j+1/2} = (j + 1/2)*T/20 strictly satisfy G_hat(t) > lam*H(t).
-  4. 41-point fine second-difference concavity (b*G_hat)'' < -1/2 across [0, T].
-  5. Independent 30-term atanh logarithm bracket confirming C_4c < 2.505332361 and C_nat < 2.085826010.
+The primary implementation generates the witness and evaluates marked rows.
+A separate direct integration checks all ordinary rows from the witness alone.
+Carry samples and log estimates also have their own implementations.
 """
 from __future__ import annotations
 
@@ -18,6 +14,67 @@ import importlib.util
 import time
 from fractions import Fraction as Q
 from pathlib import Path
+
+
+if not __debug__:
+    raise RuntimeError("Assertions must be enabled. Run without -O or -OO.")
+
+
+EXPECTED_SHA = "f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2"
+
+
+def ordinary_rows(w: list[int]) -> int:
+    """Integrate W directly, with no primary row, primitive or coefficient routines."""
+    n, scale = 49152, 22 * 10**15
+    if len(w) != 65537 or any(type(v) is not int for v in w):
+        raise ValueError("wrong witness shape")
+    B = Q(n, 2 * 20701)
+    g = B - Q(n, 2 * 18116)
+    r = Q(18116, n)
+    lam, aux, k = Q(72564801, 125000000), Q(5805184176, 10**10), Q(68, 10000)
+    lo, half = -Q(1, 3), Q(1, 2)
+    g0 = (Q(1292, 1000) + Q(84, 100) * (Q(61, 10000) + lo)) / (4 * lam)
+    g1 = Q(84, 100) * g / (4 * lam)
+    p1, p2 = Q(26759, 100000) - Q(15180, 100000) * lo, -Q(15180, 100000) * g
+    prefix = [0]
+    for u, v in zip(w, w[1:]):
+        prefix.append(prefix[-1] + u + v)
+
+    def area(x):
+        # Complete trapezoids and a final fractional trapezoid.
+        i, t = divmod((x + half) * n, 1)
+        if not 0 <= i < len(w) - 1:
+            raise ValueError("integration outside the witness")
+        right = (1 - t) * w[i] + t * w[i + 1]
+        return (prefix[i] + t * (w[i] + right)) / (2 * n * scale)
+
+    def memory(u):
+        poly = p1 * u**2 / 2 + p2 * u**3 / 3
+        return (area(g * u + lo) / g + k * poly) / (2 * lam)
+
+    def charge(u):
+        return (r - u) * (g0 + g1 * (u + r) / 2)
+
+    def ramp(z):
+        return min(1, max(0, z))
+
+    mr = memory(r)
+    for i in range(45278):
+        x = Q(i, n) - half
+        z = (B - g) * x
+        a = lo + g * x + max(0, z - half)
+        u = a + 1 + min(0, z)
+        d = -2 * a
+        e = d - 2 * min(half, max(0, z))
+        base = (area(u) - area(a)) / 2 + (area(d) - area(e)) / 4
+        v = min(r, e)
+        shift = memory(min(r, u)) - memory(a) - mr + memory(v)
+        chi = Q(4134, 100000) * (ramp(50 * x + 15) + 2 * ramp(50 * x - Q(9, 2)))
+        loss = (charge(a) / 2 + charge(v) + chi) * x**2 + Q(293, 10**6) * abs(x)
+        lhs = base + k * x * shift / 2 - k**2 * loss
+        if lhs < aux * Q(w[i], scale):
+            raise ArithmeticError(f"ordinary inequality failed at row {i}")
+    return i + 1
 
 
 def load_primary():
@@ -104,7 +161,8 @@ def main() -> None:
     res = primary.build_and_verify(verbose=False)
     w: list[int] = res["w"]
     sha = hashlib.sha256("\n".join(map(str, w)).encode("ascii")).hexdigest()
-    assert sha == res["witness_sha256"], "witness_sha256 mismatch"
+    assert sha == EXPECTED_SHA == res["witness_sha256"], "witness_sha256 mismatch"
+    rows = ordinary_rows(w)
 
     g0 = (primary.b0 + primary.b1 * (primary.h_max - Q(1, 3))) / (4 * primary.lam)
     g1 = (primary.b1 * primary.g) / (4 * primary.lam)
@@ -123,17 +181,19 @@ def main() -> None:
         full_vals.append(knot_vals[j])
         full_vals.append(mid_vals[j])
     full_vals.append(knot_vals[-1])
+    assert len(mid_vals) == 20 and len(full_vals) == 41
     dt_half = primary.T / (2 * primary.pieces)
     bG_full = [primary.b_of(tk) * y for tk, y in zip(full_t, full_vals)]
     dd_full = [(bG_full[i + 1] - 2 * bG_full[i] + bG_full[i - 1]) / (dt_half * dt_half) for i in range(1, len(full_t) - 1)]
     assert max(dd_full) < -Q(1, 2), f"41-point concavity failed: {float(max(dd_full))}"
 
     independent_log_check()
-    print(f"INDEPENDENT CROSS-CHECK PASS ({time.time()-t0:.2f}s)!")
+    print(f"FINITE CROSS-CHECK PASS ({time.time()-t0:.2f}s)!")
+    print(f"  ordinary rows by direct integration: {rows}/45278")
     print(f"  exact-Fraction carry triples verified: {triples}/1000 (500 Case-1 + 500 Case-2)")
     print(f"  witness_sha256 matched bit-for-bit:    {sha}")
     print(f"  20/20 subinterval midpoints strictly positive: min slack = +{float(min_mid_slack):.10e}")
-    print(f"  41-point fine (b*G_hat)'' range:       [{float(min(dd_full)):.6f}, {float(max(dd_full)):.6f}] (< -0.5)")
+    print(f"  39 scaled second differences on 41 samples:       [{float(min(dd_full)):.6f}, {float(max(dd_full)):.6f}] (< -0.5)")
     print(f"  30-term independent atanh bracket:     C_4c < 2.505332361, C_nat < 2.085826010 PASS")
 
 

@@ -1,0 +1,54 @@
+name: Marked tower replay
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  logic:
+    name: Tracked files, eight axiom reports and fresh Lean replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked files and falsification tests
+        run: |
+          python3 -I -B check_release.py
+          python3 -I -B test_controls.py
+      - name: Install the pinned Lean toolchain
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Check the declared axioms and replay Solution
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lake build
+          lake env lean -DwarningAsError=true VerifyAxioms.lean > "$RUNNER_TEMP/actual.txt"
+          diff -u AXIOMS.txt "$RUNNER_TEMP/actual.txt"
+          lake env leanchecker --fresh Solution
+  finite:
+    name: Replay both rational checks and all six negative controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I -B verify.py --controls
+      - run: python3 -I -B verify_independent.py
+  paper:
+    name: Rebuild the preprint and check references
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: paper
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
+          for i in 1 2 3; do
+            pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory="$RUNNER_TEMP" main.tex
+          done
+          test -s "$RUNNER_TEMP/main.pdf"
+          python3 -c 'import sys; s=open(sys.argv[1]).read(); sys.exit(any(x in s for x in ["undefined references", "undefined citations", "multiply defined", "Overfull"]))' "$RUNNER_TEMP/main.log"

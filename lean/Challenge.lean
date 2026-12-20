@@ -4,7 +4,10 @@ module
 public import Behrend4cV2
 
 /-!
-# Statement-Only Contract (`Challenge.lean`) for Behrend 4c World Record (v2)
+# Statement-Only Contract (`Challenge.lean`) for the marked Behrend tower (v2)
+
+The six statements concern integers and rational expressions. The historical
+name of T5 identifies a numerical comparison with three fixed inputs.
 -/
 
 @[expose] public section

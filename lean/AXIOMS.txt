@@ -1,0 +1,8 @@
+'Solution.t1_sigma_surplus' depends on axioms: [propext, Quot.sound]
+'Solution.t2_sigma_case1_and_case2' depends on axioms: [propext, Quot.sound]
+'Solution.t3_no_high_branch_and_children' depends on axioms: [propext, Quot.sound]
+'Solution.t4_midpoint_carry_and_height_gap' depends on axioms: [propext, Quot.sound]
+'Solution.t5_world_record_conversion' depends on axioms: [propext, Quot.sound]
+'Solution.t6_geometry_and_disjointness' depends on axioms: [propext, Quot.sound]
+'Behrend4cV2.CertParams.zInvLam_exact' depends on axioms: [propext, Quot.sound]
+'Behrend4cV2.CertParams.lnInvLam_tail_denom_ok' depends on axioms: [propext, Quot.sound]
