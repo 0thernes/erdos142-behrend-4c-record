@@ -6,14 +6,23 @@
 λ = 72,564,801 / 125,000,000 = 0.580518408, the finite checks pass.
 The outstanding question is whether every intermediate marked row satisfies
 the same inequality. The measure and integer transfer also require justification.
-Erdős #142 remains open.
+Erdős #142 remains open. See [the interpolation question](https://github.com/0thernes/erdos142-behrend-4c-record/issues/1) for the exact target.
 
 The proposed base-two coefficient is below 2.505332361 if the required continuous
 and transfer estimates hold. The number comes from evaluating
 √(8 log₂(1/λ)). The numerical comparison alone does not establish a bound for
 progression-free subsets of the integers.
 
-## What changed in 1.0.2
+## A test the coarse grid misses
+
+The [Lean counterexample](lean/GridBoundary.lean) uses the integer sites
+0 through 320. On the 41 sites spaced eight units apart, every second
+difference is −2048. At 0, 1 and 2 the scores are 0, 33 and 80. Their
+second difference is +14, so the midpoint inequality fails. This
+refutes the sampling rule alone. It leaves the actual marked integral
+undecided. Section 4 of the paper gives the construction and proof.
+
+## Changes since the first two tags
 
 The [first two tags](https://github.com/0thernes/erdos142-behrend-4c-record/commit/ddf509d49c37c1edd5a45745e604007babb6fd5e)
 point to the same source. That edition overstated the independence of the
@@ -41,6 +50,14 @@ a single LF, without a final LF, to
 
 ## Reproduce the checks
 
+For a complete replay run `python3 -I -B audit.py` in a clean checkout.
+The `inventory` option checks Git blobs, the manifest and working files.
+The `kernel` option checks the eight recorded dependency reports, three
+axiom-free declarations and six malformed reports. The `arithmetic` option
+runs both rational checkers, all six perturbations and the comparison
+by moments. Cite the Git revision for additions to version 1.0.2.
+
+
 Use a clean Git checkout with Python 3.12, Git, elan and the toolchain specified
 in [lean-toolchain](lean/lean-toolchain). The Python replays use only the
 standard library. Keep assertions enabled for the second checker. The marked
@@ -61,6 +78,7 @@ python3 -I -B verify_independent.py
   lake build
   lake env lean -DwarningAsError=true VerifyAxioms.lean > actual.txt
   diff -u AXIOMS.txt actual.txt
+  lean -DwarningAsError=true GridBoundary.lean
   lake env leanchecker --fresh Solution
 )
 ```

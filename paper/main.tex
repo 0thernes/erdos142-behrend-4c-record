@@ -13,6 +13,8 @@
 \author{Alexander Stephen Donahue}
 \address{Independent Researcher, Spokane, Washington, USA}
 \thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Research preprint. AI assistance was used in parameter search, writing, proof engineering and verification.}
+\subjclass[2020]{11B25, 05D10, 68V15}
+\keywords{Arithmetic progression, finite differences, exact arithmetic, Lean}
 \date{December 16, 2026. Revised December 20, 2026}
 
 \setlength{\emergencystretch}{2em}
@@ -153,7 +155,9 @@ Lipschitz bound for the derivative of the operator.
 Let $H$ be linear between the 21 values $w_{45{,}277+22j}/s$ at $t_j=jT/20$,
 $0\le j\le20$, and let $\widehat G$ denote the marked integral evaluated
 by \texttt{mark\_values} in \texttt{verify.py}. Both programs use this
-routine. The test compares $\widehat G$ with $\lambda H$ at the knots
+routine. A third program, \texttt{mark\_grid/replay.py}, instead evaluates
+the same 41 marked values by rational moments. It shares the witness
+and the model. The test compares $\widehat G$ with $\lambda H$ at the knots
 and at the 20 midpoints. For $F=b\widehat G$ and $h=T/40$, it also checks
 \[
  \frac{F((i+1)h)-2F(ih)+F((i-1)h)}{h^2}<-1/2
@@ -162,6 +166,32 @@ and at the 20 midpoints. For $F=b\widehat G$ and $h=T/40$, it also checks
 These are 39 second differences. They cannot bound $F''$ everywhere.
 For example, modifying $F$ by $-K\sin^2(\pi t/h)$ leaves every sampled
 value unchanged and can make $F-b\lambda H$ negative between samples.
+
+\begin{proposition}[A finite obstruction to the sampling rule]
+There is an integer sequence on $\{0,\ldots,320\}$ whose 39 second
+differences at spacing eight on $0,8,\ldots,320$ are all $-2048$,
+but whose second difference at $0,1,2$ equals $14$.
+\end{proposition}
+\begin{proof}
+Define
+\[
+  S(k)=-16k^2+
+  \begin{cases} k^2(8-k)^2,&0\le k\le 8,\\
+                 0,&8<k\le320 .
+  \end{cases}
+\]
+The added term vanishes at every sampled site. For $0\le i<39$ we get
+\[
+ S(8i+16)-2S(8i+8)+S(8i)=-32\cdot 8^2=-2048.
+\]
+Yet $S(0)=0$, $S(1)=33$ and $S(2)=80$, giving $80-2\cdot33=14$.
+\end{proof}
+The positive difference violates midpoint concavity. The file
+\texttt{lean/GridBoundary.lean} checks the two exact evaluations
+and their consequence for unit steps with both endpoints in range.
+All three declarations have empty axiom reports. This example
+concerns the sampling criterion alone. It leaves the sign of the
+actual marked surplus between samples undecided.
 
 \begin{proposition}[Sufficient interpolation test]
 Suppose $F-b\lambda H$ is concave on each closed marked interval and the
