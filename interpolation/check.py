@@ -48,6 +48,13 @@ def endpoint(h, values):
     return min(slack)
 
 
+def published_floor(slack):
+    # The paper reports the floor after scaling by 10^18, not a rounded decimal.
+    scaled = slack * 10**18 // 1
+    need(scaled == 307638065, "published minimum knot surplus")
+    return scaled
+
+
 def constants():
     need((m.N, m.FIRST, m.UNIT, m.LO, m.HI, m.L) ==
          (49152, 45277, 22 * 10**15, a, q(2, 3), q(-1, 2)), "grid and normalization")
@@ -124,6 +131,13 @@ def controls(nodes, h, values):
     reject("rational knots", endpoint, h, (0,) + values[1:])
     reject("negative knot surplus", endpoint, h, values[:-1] + (lam * h[-1] - q(1, 10**25),))
     print("PASS nine targeted negative controls")
+    # A positive surplus can still disagree with the numerical result in the paper.
+    lower = q(307638065, 10**18)
+    step = q(1, 10**18)
+    need(published_floor(lower) == published_floor(lower + step / 2), "floor interval")
+    reject("published minimum knot surplus", published_floor, lower - step / 2)
+    reject("published minimum knot surplus", published_floor, lower + step)
+    print("PASS two published minimum controls")
 
 
 if __name__ == "__main__":
@@ -138,5 +152,5 @@ if __name__ == "__main__":
     print("PASS rational budgets", *constants())
     values = tuple(m.grid(nodes)[::2])
     slack = endpoint(h, values)
-    print("PASS 21 knot surpluses, floor of minimum times 10^18 =", slack * 10**18 // 1)
+    print("PASS 21 knot surpluses, floor of minimum times 10^18 =", published_floor(slack))
     controls(nodes, h, values)
