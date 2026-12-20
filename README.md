@@ -4,9 +4,13 @@
 
 **The candidate integer bound is conditional.** For the marked tower at
 λ = 72,564,801 / 125,000,000 = 0.580518408, the finite checks pass.
-The outstanding question is whether every intermediate marked row satisfies
-the same inequality. The measure and integer transfer also require justification.
-Erdős #142 remains open. See [the interpolation question](https://github.com/0thernes/erdos142-behrend-4c-record/issues/1) for the exact target.
+The [new interpolation proof](interpolation/Marked.pdf) extends the 21 marked
+knot comparisons to every point of the specified marked integral. It uses the
+operator formula and its moving boundaries. The [Lean theorem](interpolation/MarkedChord.lean)
+verifies the final implication under explicit calculus hypotheses.
+The [study guide](interpolation/README.md) identifies what remains to be reviewed.
+The derivation of the operators from the proposed tower, the geometry and
+the transfer to integer sets still require justification. Erdős #142 remains open.
 
 The proposed base-two coefficient is below 2.505332361 if the required continuous
 and transfer estimates hold. The number comes from evaluating
@@ -19,8 +23,8 @@ The [Lean counterexample](lean/GridBoundary.lean) uses the integer sites
 0 through 320. On the 41 sites spaced eight units apart, every second
 difference is −2048. At 0, 1 and 2 the scores are 0, 33 and 80. Their
 second difference is +14, so the midpoint inequality fails. This
-refutes the sampling rule alone. It leaves the actual marked integral
-undecided. Section 4 of the paper gives the construction and proof.
+refutes the sampling rule alone. Section 4 of the paper explains why the additional
+calculus in the companion study is necessary.
 
 ## Changes since the first two tags
 
@@ -62,7 +66,7 @@ a single LF, without a final LF, to
 
 ## Reproduce the checks
 
-For a complete replay run `python3 -I -B audit.py` in a clean checkout.
+For the finite checks and original Lean suite run `python3 -I -B audit.py` in a clean checkout.
 The `inventory` option checks Git blobs, the manifest and working files.
 The `kernel` option checks the eight recorded dependency reports, three
 axiom-free declarations and six malformed reports. The `arithmetic` option
@@ -106,13 +110,15 @@ itself. They detect differences relative to that manifest. For provenance,
 record the Git revision from a separately trusted source and compare it with
 `git rev-parse HEAD`. A digest alone does not authenticate an author.
 
-## What would settle the open step
+## Review and citation
 
-A proof can establish that the marked surplus lies above its chord on each of
-the 20 intervals. It must account for changes of integration cell, ramp transitions
-and jumps of the derivative. A counterexample can specify a rational interior
-parameter and give an exact negative surplus for this witness. Either result
-should identify the formula, parameters and revision used.
+[Issue 1](https://github.com/0thernes/erdos142-behrend-4c-record/issues/1)
+records the exact target. The companion study is open for scrutiny. Independent
+readers can check the interface signs in Lemma 2, the two curvature budgets in
+Lemma 3, and the agreement of the displayed integral with both rational programs.
+The original six statements use Lean without Mathlib. The supplementary
+endpoint theorem uses a pinned Mathlib revision and has a separate replay.
+Cite the full revision for these additions to the 1.0.2 software.
 
 Alexander Stephen Donahue · [ORCID](https://orcid.org/0009-0006-8168-9648) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE).
 This preprint used AI assistance in writing, search, proof engineering and verification.

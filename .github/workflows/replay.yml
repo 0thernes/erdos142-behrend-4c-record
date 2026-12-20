@@ -41,6 +41,7 @@ jobs:
           set -euo pipefail
           python3 -I -B -O mark_grid/replay.py "$RUNNER_TEMP/nodes.txt"
           python3 -I -B -O mark_grid/compare.py "$RUNNER_TEMP/nodes.txt"
+          python3 -I -B -O interpolation/check.py "$RUNNER_TEMP/nodes.txt"
       - run: python3 -I -B verify_independent.py
   paper:
     name: Rebuild the preprint and check references
@@ -60,3 +61,33 @@ jobs:
           done
           test -s "$RUNNER_TEMP/main.pdf"
           python3 -c 'import sys; s=open(sys.argv[1]).read(); sys.exit(any(x in s for x in ["undefined references", "undefined citations", "multiply defined", "Overfull"]))' "$RUNNER_TEMP/main.log"
+          cd ../interpolation
+          for i in 1 2 3; do
+            pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory="$RUNNER_TEMP" Marked.tex
+          done
+          test -s "$RUNNER_TEMP/Marked.pdf"
+          python3 -c 'import sys; s=open(sys.argv[1]).read(); sys.exit(any(x in s for x in ["undefined references", "undefined citations", "multiply defined", "Overfull"]))' "$RUNNER_TEMP/Marked.log"
+  marked-chord:
+    name: Check the weighted chord argument in Lean with Mathlib
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 56a005855ea17e0b0958f73ec801ae140b0a1679
+          path: .ci/mathlib
+          persist-credentials: false
+      - name: Compile MarkedChord with warnings as errors and check nine dependencies
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          export PATH="$HOME/.elan/bin:$PATH"
+          root="$PWD"
+          cd .ci/mathlib
+          lake exe cache get Mathlib/Analysis/Convex/Deriv.lean Mathlib/Analysis/Calculus/Deriv/Mul.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean
+          lake env lean -DwarningAsError=true "$root/interpolation/MarkedChord.lean" > "$RUNNER_TEMP/marked-axioms.txt"
+          diff -u "$root/interpolation/dependencies.txt" "$RUNNER_TEMP/marked-axioms.txt"

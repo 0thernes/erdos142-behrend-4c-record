@@ -102,6 +102,7 @@ def arithmetic():
     with tempfile.TemporaryDirectory() as work:
         nodes = str(Path(work) / "nodes.txt")
         run(sys.executable, "-I", "-B", "-X", "utf8", "verify.py", "--controls", "--witness-out", nodes)
+        run(sys.executable, "-I", "-B", "-O", "interpolation/check.py", nodes)
         for program in ("replay.py", "compare.py"):
             run(sys.executable, "-I", "-B", "-O", "mark_grid/" + program, nodes)
     run(sys.executable, "-I", "-B", "-X", "utf8", "verify_independent.py")

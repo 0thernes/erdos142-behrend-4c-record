@@ -2,14 +2,15 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Finite checks for a marked Behrend tower and its interpolation estimates},pdfauthor={Alexander Stephen Donahue}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[Finite checks for a marked Behrend tower]{Finite checks for a marked Behrend tower\\and the remaining interpolation problem}
+\title[Finite checks for a marked Behrend tower]{Finite checks for a marked Behrend tower\\and its interpolation estimates}
 \author{Alexander Stephen Donahue}
 \address{Independent Researcher, Spokane, Washington, USA}
 \thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Research preprint. AI assistance was used in parameter search, writing, proof engineering and verification.}
@@ -27,8 +28,8 @@ two evaluations of these inequalities and extend the ordinary formula
 between nodes by bounding derivative jumps cell by cell. Lean checks
 integer carry identities and rational comparisons. Agreement between
 two integration algorithms on 41 marked samples
-does not establish an inequality throughout each interval. We give the
-precise missing interpolation condition and describe what would be needed
+alone cannot establish the inequality between samples. A companion note
+proves that step for the specified operator. We describe what is needed
 to deduce a bound for the integer problem.
 \end{abstract}
 \maketitle
@@ -278,7 +279,14 @@ $F''-2b'\lambda H'\le0$ on each open piece, and the first derivative
 of the surplus has no positive jump at internal cuts.
 This requires control of moving boundaries,
 ramp transitions and changes of interpolation cell. The finite samples
-do not discharge that requirement.
+do not discharge that requirement. The accompanying study
+\emph{A curvature bound for the marked Behrend integral by
+differentiation along moving boundaries}
+(\texttt{interpolation/Marked.tex}, Theorem~1) proves this test for
+the specified marked operator. In its variable $u=t/T$, the second
+derivative of $b(Tu)\widehat G(Tu)$ is below $-1/30000$.
+The study includes the mixed derivative and all interface terms.
+The Lean companion verifies the conditional endpoint argument.
 
 \section{Reproduction and scope}
 The repository README specifies commands for Lean 4.35.0, the rational
@@ -289,7 +297,7 @@ mathematical formula, so agreement cannot exclude a common modeling error.
 The first edition overstated the interpolation evidence. It also used
 binary division in a local density comparison. The revised check uses
 a rational quotient. To establish the proposed asymptotic bound one
-must still verify all continuous estimates and carry cases and justify
+must still derive the two operators from the tower, verify all carry cases and justify
 the measure and integer transfer with the claimed losses. The repository
 does not resolve Erd\H{o}s problem~\#142.
 

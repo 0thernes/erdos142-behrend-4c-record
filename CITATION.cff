@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Finite checks for a marked Behrend tower and the remaining interpolation problem"
+title: "Finite checks for a marked Behrend tower and its interpolation estimates"
 message: "If you use this verification suite or Lean 4 formalization, please cite it as below."
 type: software
 authors:
@@ -8,8 +8,6 @@ authors:
     orcid: "https://orcid.org/0009-0006-8168-9648"
     affiliation: "Independent Researcher, Spokane, Washington, USA"
 license: Apache-2.0
-version: "1.0.2"
-date-released: "2026-12-20"
 repository-code: "https://github.com/0thernes/erdos142-behrend-4c-record"
 keywords:
   - "Erdos Problem 142"

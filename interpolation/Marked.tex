@@ -1,0 +1,328 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A curvature bound for the marked Behrend integral},pdfauthor={Alexander Stephen Donahue}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\la}{\lambda}
+\newcommand{\Gh}{\widehat G}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\jump}[1]{\left[#1\right]}
+\title[A marked integral]{A curvature bound for the marked Behrend integral\\by differentiation along moving boundaries}
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\thanks{ORCID \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Unrefereed research note. AI assistance was used in derivation, proof engineering,
+testing and writing.}
+\subjclass[2020]{11B25, 26A51, 65G20, 68V15}
+\keywords{Arithmetic progressions, concavity, moving boundaries, exact arithmetic}
+\date{December 20, 2026}
+\begin{document}
+\begin{abstract}
+We prove an interval inequality for a specified marked-row operator in
+a Behrend-type construction. A change of variables reduces its second
+derivative to two boundary terms, two interface jumps and an integral
+of a mixed partial derivative. The calculation needs only continuity
+of the interpolated witness. A uniform curvature budget then extends
+21 rational comparisons to the entire marked interval. The argument
+concerns the displayed integral. The ordinary-row estimates in the companion paper
+and the transfer to progression-free sets of integers remain outside
+the result.
+\end{abstract}
+\maketitle
+
+\section{Statement and scope}
+The construction of large sets with no nonconstant three-term arithmetic
+progression goes back to Behrend \cite{behrend}. This note addresses one
+interpolation step in the marked-row model of \cite{base}. Finite
+second differences alone cannot settle it. A perturbation vanishing on
+the sample grid can change the value at an interior point. We use the
+formula for the integral itself.
+
+Write $u=t/T\in[0,1]$. All terminating decimals denote rational numbers.
+Fix
+\[
+\begin{gathered}
+ N=49152,\quad a=-1/3,\quad h=2/3,\quad r=18116/N,\quad
+ B=N/41402,\quad g=B-1/(2r),\\
+ T=440B/N,\qquad \la=72564801/125000000,\qquad
+ \kappa=.0068,\qquad \epsilon=.000293,\\
+ b=B(1-3Tu)-.012(1-u),\qquad p=b'=-3BT+.012.
+\end{gathered}
+\]
+Primes in this note refer to $u$ unless the argument is specified.
+The unscaled marked quantity in the earlier notation is $\Gh(Tu)$.
+Define $F(u)=b(u)\Gh(Tu)$ by the integral in Section~2.
+
+\begin{theorem}\label{thm:main}
+Let $W$ be continuous on $[-1/2,5/6]$ and satisfy
+\[
+ 0\le W\le1,\qquad W\ge .9\ \text{on }[1/4,5/6],\qquad
+ W=1\ \text{on }[1/2,5/6].
+\]
+Then $F''(u)<-1/30000$ for $0<u<1$. Suppose $H$ is continuous and
+affine on each interval $[j/20,(j+1)/20]$, with slope at most $.001$
+in the variable $u$. If
+$\Gh(Tj/20)\ge\la H(j/20)$ for $0\le j\le20$, then
+\[
+                    \Gh(Tu)\ge\la H(u)\qquad(0\le u\le1).
+\]
+\end{theorem}
+
+We use this notation for the rescaled $H$ throughout. Section~5 checks
+the hypotheses for the archived vector. The theorem is an assertion
+about the indicated operator, without an assumption of concavity or a
+claim of a new asymptotic constant for the integer problem.
+
+\section{Preliminaries and the marked operator}
+Set $P(z)=\int_{-1/2}^z W(w)\dd w$. Put
+\[
+\begin{aligned}
+ p_1&=.26759+.15180/3,&p_2&=-.15180g,\\
+ g_0&=(1.292+.84(.0061+a))/(4\la),&g_1&=.84g/(4\la),\\
+ M(z)&=\frac{\kappa}{4\la}
+  \left(\frac{P(gz+a)}{g}+\kappa(p_1 z^2/2+p_2 z^3/3)\right),&
+ J(z)&=(r-z)(g_0+g_1(r+z)/2).
+\end{aligned}
+\]
+For $\rho(z)=\min(1,\max(0,z))$ let
+$\chi(x)=.04134(\rho(50x+15)+2\rho(50x-4.5))$.
+For $\sigma\in\{1,-2\}$ write
+\[
+ s=\sigma(1-u)/250,\qquad y=bx-s,\qquad
+ v(x)=p x+\sigma/250,\qquad e=(1/2+s)/b .
+\]
+Thus $y_u=v(x)$ at fixed $x$. For independent variables $(x,y)$ take
+\[
+\begin{aligned}
+ d&=y-gx,& A&=a+gx+\max(0,d-1/2),\\
+ U&=A+1+\min(0,d),& D&=-2A,\\
+ E&=D-2\min(1/2,\max(0,d)),&
+ U_*&=\min(r,U),\quad E_*=\min(r,E).
+\end{aligned}
+\]
+The integrand is
+\begin{equation}\label{eq:L}
+\begin{aligned}
+ L(x,y)={}&\tfrac12(P(U)-P(A))+\tfrac14(P(D)-P(E))\\
+ &+x\big(M(U_*)-M(A)-M(r)+M(E_*)\big)\\
+ &-\kappa^2\big[x^2(J(A)/2+J(E_*)+\chi(x))+\epsilon |x|\big].
+\end{aligned}
+\end{equation}
+Let $w_i=-1/2+i/N$ and $\mathcal A=B(P(w_{45717})-P(w_{45277}))$.
+Define
+\[
+ I_\sigma(u)= b\int_a^e L(x,bx-s)\dd x,\qquad
+ Y_\sigma(u)=\frac34\left(bh+\mathcal A-\tfrac12-T-s+
+                          I_\sigma(u)/\la\right).
+\]
+Our normalization is $F=(2Y_1+Y_{-2})/3$ and $\Gh(Tu)=F/b$.
+These formulas multiply the operator in \cite{base} by $b$ before
+differentiating. In particular,
+\begin{equation}\label{eq:F}
+ F''=(2I_1''+I_{-2}'')/(4\la).
+\end{equation}
+
+\section{Proof of the curvature estimate}
+We give the calculus in full. Its formalization status is specified in
+Section~5. Write
+\[
+ j=(r-h+s)/b,\quad c=s/(b-g),\quad
+ k=(h-r+2s)/(2b),\quad f=(1/2+s)/(b-g).
+\]
+In this section $j$ denotes a cut in $x$. Direct rational bounds give
+\[
+\begin{gathered}
+ 1.14<b<1.18,\quad -.026<p<-.025,\quad -.17<g<-.16,\\
+ a<j<-.01<c<.01<k<.36<f<.39<.41<e<.45 .
+\end{gathered}
+\]
+For a ratio of affine functions with positive denominator, its value
+between endpoints lies between the endpoint values, by cross
+multiplication. The bounds therefore require only two endpoint tests
+for each sign. On the three open pieces the edges are
+\[
+\begin{array}{c|cccc}
+ &A&U&D&E\\ \hline
+ x<c&a+gx& h+y &-2A& -2A\\
+ c<x<f&a+gx&h+gx&-2A&h-2y\\
+ f<x&a+y-1/2&h+y-1/2&-2A&h-2y .
+\end{array}
+\]
+The cut $j$ changes $U_*$ from $U$ to $r$. The cut $k$ changes $E_*$
+from $r$ to $E$. Here $U(a)>.25$, $U(a)<r$, and $U$ stays above $r$
+after the first crossing since $h+gf>.5$. On the first piece $-2A>r$.
+All arguments of $P$ are in its domain. Indeed $-.41<A<0$,
+$-1/3\le E\le D<.82$ and $.25<U<.68$, using the edge table
+and the endpoint bounds. Also $a+gz$ stays in the domain for
+$-.41\le z\le r$.
+
+\begin{lemma}[Moving boundaries]\label{lem:transport}
+Use the jump convention $\jump{Q}_z=Q(z^-)-Q(z^+)$ along the
+integration path. In partial derivatives the other variable of $L$
+is held fixed. At $0<u<1$,
+\begin{equation}\label{eq:transport}
+\begin{aligned}
+ I_\sigma''={}&-v(a)^2 L_y(a,ba-s)
+    +\frac{v(e)^2}{b}L_x(e,1/2)\\
+ &-\frac{g}{b-g}\sum_{z\in\{c,f\}} v(z)^2\jump{L_y}_z
+   -\int_a^e v(x)^2 L_{xy}(x,bx-s)\dd x .
+\end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Between the displayed cuts and the fixed cuts of $\chi$ and $|x|$,
+each argument of $P,M,J$ is affine in $x$ alone, affine in $y$
+alone or constant. The pieces of $L$ have continuous first partials
+up to their boundaries. The mixed partial $(L_x)_y$ exists on each
+piece with continuous one-sided limits since $P'=W$ is continuous.
+No derivative of $W$ is used. The moving cuts maintain their order
+relative to the fixed cuts on the open parameter interval. In detail,
+$-.28<j<-.01$, $k>.11$ by the endpoint bounds, and $c$ has the sign
+of $\sigma$.
+
+Differentiate the piecewise integral. The internal endpoint terms
+cancel by continuity. Since $be'=-v(e)$, the identity
+\[
+ p L+bvL_y=\frac{d}{dx}\big(v(x)L(x,bx-s)\big)-vL_x
+\]
+gives
+\[
+ I_\sigma'=-v(a)L(a,ba-s)-\int_a^e v L_x\dd x .
+\]
+Differentiating once more, a moving internal cut $z$ contributes
+$-v(z)\jump{L_x}_z z'$. At the clipping cuts the interface is
+$y=\text{constant}$, where the tangential derivative $L_x$ agrees
+from both sides. At $c,f$ the interface is $y-gx=\text{constant}$.
+The chain rule on its common boundary value gives
+$\jump{L_x}=-g\jump{L_y}$ and $z'=-v(z)/(b-g)$.
+The upper endpoint contributes $-v(e)L_x(e,1/2)e'$.
+This proves \eqref{eq:transport}.
+\end{proof}
+
+\begin{lemma}[Uniform bounds]\label{lem:budget}
+For $0<u<1$ one has $I_1''\le-64\cdot10^{-6}$ and
+$I_{-2}''\le25\cdot10^{-6}$.
+\end{lemma}
+\begin{proof}
+Throughout $[-.41,r]$,
+\[
+ |M'(z)|\le\frac{\kappa}{4\la}
+   (1+\kappa(|p_1|+|p_2|))<.003,\qquad
+ 0<-J'(z)=g_0+g_1z<.5.
+\]
+At the lower endpoint, $L_y=W(U)/2+aM'(U)\ge .449$.
+At the upper endpoint, $A=E=-1/3$, $U_*=r$, and $E_*=E$.
+The coefficient multiplying $x$ in the second line of
+\eqref{eq:L} vanishes. At fixed $y=1/2$ the edges are independent
+of $x$ near $e$ and $\chi$ is constant there. Thus
+\[
+ L_x(e,1/2)=-\kappa^2\big(2e(3J(a)/2+\chi(e))+\epsilon\big)<0 .
+\]
+At $c$, $\jump{L_y}_c=(W(U)-W(D))/2=0$ because $U,D\ge1/2$
+and both clipped arguments equal $r$. At $f$,
+\[
+ \jump{L_y}_f=
+ \tfrac12\big(W(A)+W(D)-W(U)\big)
+    +fM'(A)+\tfrac12\kappa^2 f^2 J'(A)<.502 .
+\]
+Indeed $W(U)=1$ there. These signs use the left-minus-right jump.
+
+Only the explicit powers of $x$ multiplying functions of $y$ in
+\eqref{eq:L} contribute to $L_{xy}$. On the leftmost part $U_*$
+has $y$-slope one. This occurs only for $x<j$. On the right $E_*$
+has $y$-slope $-2$ after $k$, and $A$ has $y$-slope one after $f$.
+Consequently
+\[
+ |L_{xy}|\le 3(.003)+2(.45)\kappa^2(.5)(1/2+2)<.01 .
+\]
+The interval length is below $.8$, and $0<-g/(b-g)<.131$.
+The velocity bounds follow by testing the endpoints in $x$, then
+the endpoints in $u$ for $e$ and $f$:
+\[
+\begin{array}{c|ccc}
+ \sigma& |v(a)|\text{ lower bound}&|v(f)|\text{ upper bound}
+ &\max_{[a,e]}|v|\text{ upper bound}\\\hline
+ 1&.0123&.0062&.013\\
+ -2&0&.0182&.020
+\end{array}
+\]
+Equation \eqref{eq:transport} now gives
+\[
+\begin{aligned}
+ I_1''&\le-.449(.0123)^2+.131(.502)(.0062)^2+.008(.013)^2
+                         <-64\cdot10^{-6},\\
+ I_{-2}''&\le .131(.502)(.0182)^2+.008(.020)^2<25\cdot10^{-6}.
+\end{aligned}
+\]
+\end{proof}
+
+\section{From knots to the entire interval}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The continuous integrand on a compact domain and the continuous
+limits imply continuity of $F$ through both end points.
+By \eqref{eq:F} and Lemma~\ref{lem:budget},
+\[
+ F''\le \frac{-103\cdot10^{-6}}{4\la}<-1/30000.
+\]
+On each open knot interval, $H$ has constant slope $d_0\le.001$.
+Since $p<0$ and $0<\la<.59$,
+\[
+ (\la b H)''=2\la p d_0\ge 2\la p(.001)>-1/30000 .
+\]
+The continuous function $F-\la bH$ is concave on that closed
+interval. It dominates the chord of its two nonnegative endpoint
+values. Division by $b>0$ proves the claimed inequality on all
+twenty intervals, including the knots.
+\end{proof}
+
+\section{Witness and Lean 4 verification architecture}
+Use the $65{,}537$ integers $n_i$ of the witness in \cite{base}.
+Let $W$ interpolate the values $n_i/(22\cdot10^{15})$ at $w_i$.
+Let $H$ interpolate $W(w_{45277+22j})$ at $u=j/20$.
+For $l=45277+22j$ the checker verifies
+$22n_{l+i}=(22-i)n_l+i n_{l+22}$ for $0\le i\le22$ and
+$0\le j<20$. Thus $H(u)=W(w_{45277}+440u/N)$ on the whole interval.
+The two breakpoints $1/4,1/2$ are nodes $36864,49152$.
+Bounds at all relevant nodes therefore give the three uniform bounds
+on $W$. The maximum of the twenty knot slopes is at most $.001$.
+
+The companion program \texttt{check.py} verifies these conditions,
+the constants in Lemma~\ref{lem:budget}, and the knot surpluses.
+It uses the rational moment evaluator in \cite{grid}.
+On an affine edge the primitives of $P(z)$ and $zP(z)$ are
+$zP(z)-\int_{-1/2}^z wW(w)\dd w$ and
+$(z^2P(z)-\int_{-1/2}^z w^2W(w)\dd w)/2$.
+The other integrands are polynomial on each piece, of degree at
+most four. The five-point closed Newton--Cotes rule used there is
+exact on those polynomials. For the archived witness the floor of
+$10^{18}$ times the minimum of the 21 knot surpluses is $307638065$.
+The witness digest, program and replay commands accompany this note.
+
+We used Lean 4.35.0 and Mathlib to check the endpoint argument.
+The theorem \texttt{marked\_piece} in \texttt{MarkedChord.lean} derives the interval
+inequality on one closed piece from endpoint data, regularity,
+positivity, the affine slopes, and upper bounds on the two
+contributions in \eqref{eq:F}. The nine declarations use only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The
+moving-boundary identity, its application to the displayed operator
+and the link to the finite calculation are written mathematical
+arguments. No end-to-end formalization of those steps is claimed.
+Identifying the two analytic operators with the intended tower,
+establishing the geometric hypotheses and controlling the passage
+from measure to integer counts are separate obligations. This result does not solve
+Erd\H{o}s problem~\#142.
+
+\begin{thebibliography}{9}
+\bibitem{behrend} F.~A. Behrend, \emph{On sets of integers which contain
+no three terms in arithmetical progression}, Proc. Natl. Acad. Sci. USA
+\textbf{32} (1946), 331--332.
+\bibitem{base} A.~S. Donahue, \emph{Finite checks for a marked Behrend
+tower and the remaining interpolation problem}, unrefereed research
+note, \href{https://github.com/0thernes/erdos142-behrend-4c-record/tree/f6d55a16d887aca3a54198cb7f7f6280ad0ef89a}{revision f6d55a16d}, sections 2--4 and \texttt{verify.py}.
+\bibitem{grid} A.~S. Donahue, \emph{A second evaluation of the v2
+marked integral}, \href{https://github.com/0thernes/erdos142-behrend-4c-record/blob/f6d55a16d887aca3a54198cb7f7f6280ad0ef89a/mark_grid/replay.py}{rational moment evaluator}, revision f6d55a16d.
+\end{thebibliography}
+\end{document}
