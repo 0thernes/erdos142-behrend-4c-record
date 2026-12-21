@@ -11,30 +11,40 @@ The written proof covers the moving-boundary identity and the estimates for the 
 Run in the repository root. The output path for the witness must be new.
 
 ~~~sh
+set -eu
 work=$(mktemp -d)
 python3 -I -B verify.py --witness-out "$work/nodes.txt"
 python3 -I -B -O interpolation/check.py "$work/nodes.txt"
 python3 -I -B -O mark_grid/compare.py "$work/nodes.txt"
 ~~~
 
-The SHA-256 of the ASCII witness is f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2. The checker verifies all node bounds, all 460 segment equalities, the twenty slopes, the geometry, the two rational budgets and all 21 knot comparisons. It rejects nine deliberately corrupted inputs even with Python assertions disabled. The floor of the minimum knot surplus times 10^18 is 307638065.
+The SHA-256 of the ASCII witness is f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2. The checker verifies all node bounds, all 460 segment equalities, the twenty slopes, the operator cut order, the two rational budgets and all 21 knot comparisons. It rejects nine deliberately corrupted inputs even with Python assertions disabled. The floor of the minimum knot surplus times 10^18 must equal 307638065. Two additional tests reject positive values just outside the admissible range, on either side.
 
 ## Replay the conditional Lean theorem
 
-From the repository root, set ML to a clean checkout of leanprover-community/mathlib4 at 56a005855ea17e0b0958f73ec801ae140b0a1679. The pinned compiler is Lean 4.35.0. The original finite Lean project has no Mathlib dependency.
+Start in the repository root with Git and elan available. The commands fetch a pinned Mathlib checkout in a fresh temporary directory. The pinned compiler is Lean 4.35.0. The original finite Lean project has no Mathlib dependency.
 
 ~~~sh
 set -eu
 root=$PWD
+ML=$(mktemp -d)
+pin=56a005855ea17e0b0958f73ec801ae140b0a1679
+git init -q "$ML"
+git -C "$ML" fetch --depth=1 https://github.com/leanprover-community/mathlib4.git "$pin"
+git -C "$ML" checkout -q --detach FETCH_HEAD
+(
 cd "$ML"
-test "$(git rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+test "$(git rev-parse HEAD)" = "$pin"
+test "$(cat "$root/lean/lean-toolchain")" = "$(cat lean-toolchain)"
+elan toolchain install "$(cat lean-toolchain)"
 lake exe cache get Mathlib/Analysis/Convex/Deriv.lean Mathlib/Analysis/Calculus/Deriv/Mul.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean
 out=$(mktemp)
 lake env lean -DwarningAsError=true "$root/interpolation/MarkedChord.lean" > "$out"
 diff -u "$root/interpolation/dependencies.txt" "$out"
+)
 ~~~
 
-See [the workflow](../.github/workflows/replay.yml) for clean builds of both papers and both Lean components. To rebuild this note alone, run tectonic Marked.tex from this directory. The PDF may vary with fonts and tool versions.
+See [the workflow](../.github/workflows/replay.yml) for clean builds of both papers and both Lean components. To rebuild this note alone from the repository root, run `tectonic --outdir "$(mktemp -d)" interpolation/Marked.tex`. This preserves the tracked PDF. The PDF may vary with fonts and tool versions.
 
 ## How to challenge the conclusion
 

@@ -1,4 +1,4 @@
-# Finite checks for a marked Behrend tower
+# Marked Behrend tower · v1.1.0
 
 [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Six Lean statements](lean/Challenge.lean) · [Solutions](lean/Solution.lean) · [CI runs](https://github.com/0thernes/erdos142-behrend-4c-record/actions/workflows/replay.yml)
 
@@ -16,6 +16,17 @@ The proposed base-two coefficient is below 2.505332361 if the required continuou
 and transfer estimates hold. The number comes from evaluating
 √(8 log₂(1/λ)). The numerical comparison alone does not establish a bound for
 progression-free subsets of the integers.
+
+## What changed in v1.1.0
+
+The [previous release](https://github.com/0thernes/erdos142-behrend-4c-record/releases/tag/v1.0.2)
+established finite grid checks and documented the gap between samples.
+This edition corrects the ordinary ramp estimate and adds the [marked
+interval paper](interpolation/Marked.pdf). Its proof uses moving boundaries
+to obtain a curvature estimate for the displayed integral. The [Lean
+reduction](interpolation/MarkedChord.lean) assumes the analytic estimates
+and derives the chord comparison on one interval. The new checker also
+enforces the reported minimum at the 21 knots.
 
 ## A test the coarse grid misses
 
@@ -71,7 +82,9 @@ The `inventory` option checks Git blobs, the manifest and working files.
 The `kernel` option checks the eight recorded dependency reports, three
 axiom-free declarations and six malformed reports. The `arithmetic` option
 runs both rational checkers, all six perturbations and the comparison
-by moments. Cite the Git revision for additions to version 1.0.2.
+by moments. It also checks the marked interpolation inputs. The
+[separate Mathlib replay](interpolation/README.md#replay-the-conditional-lean-theorem)
+checks the nine declarations used for the chord argument.
 
 
 Use a clean Git checkout with Python 3.12, Git, elan and the toolchain specified
@@ -88,21 +101,30 @@ witness_dir=$(mktemp -d)
 python3 -I -B verify.py --controls --witness-out "$witness_dir/nodes.txt"
 python3 -I -B -O mark_grid/replay.py "$witness_dir/nodes.txt"
 python3 -I -B -O mark_grid/compare.py "$witness_dir/nodes.txt"
+python3 -I -B -O interpolation/check.py "$witness_dir/nodes.txt"
 python3 -I -B verify_independent.py
 (
   cd lean
   lake build
-  lake env lean -DwarningAsError=true VerifyAxioms.lean > actual.txt
-  diff -u AXIOMS.txt actual.txt
+  lake env lean -DwarningAsError=true VerifyAxioms.lean > "$witness_dir/actual.txt"
+  diff -u AXIOMS.txt "$witness_dir/actual.txt"
   lean -DwarningAsError=true GridBoundary.lean
   lake env leanchecker --fresh Solution
 )
 ```
 
-The [workflow](.github/workflows/replay.yml) also compiles the manuscript in
+The [workflow](.github/workflows/replay.yml) also compiles both manuscripts in
 three passes with pdfLaTeX. To build locally with Tectonic without overwriting
-the supplied PDF, run `mkdir -p build` followed by
-`tectonic --outdir build paper/main.tex`. Different TeX distributions may
+the supplied PDFs, use a separate output directory.
+
+~~~sh
+set -eu
+build=$(mktemp -d)
+tectonic --outdir "$build" paper/main.tex
+tectonic --outdir "$build" interpolation/Marked.tex
+~~~
+
+Different TeX distributions may
 produce different PDF bytes.
 
 [File hashes](CHECKSUMS.sha256) cover all tracked paths except the manifest
@@ -118,7 +140,7 @@ readers can check the interface signs in Lemma 2, the two curvature budgets in
 Lemma 3, and the agreement of the displayed integral with both rational programs.
 The original six statements use Lean without Mathlib. The supplementary
 endpoint theorem uses a pinned Mathlib revision and has a separate replay.
-Cite the full revision for these additions to the 1.0.2 software.
+Cite the software version and record the full revision used for a replay.
 
 Alexander Stephen Donahue · [ORCID](https://orcid.org/0009-0006-8168-9648) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE).
 This preprint used AI assistance in writing, search, proof engineering and verification.

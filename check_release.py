@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 import subprocess
+import tomllib
 
 ROOT = Path(__file__).resolve().parent
 
@@ -21,7 +22,19 @@ def expected_manifest():
     return chr(10).join(lines) + chr(10)
 
 
+def check_metadata():
+    """Catch divergence between the package, citation and reader instructions."""
+    with (ROOT / "lean/lakefile.toml").open("rb") as stream:
+        version = tomllib.load(stream)["version"]
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf8").splitlines()
+    versions = [line for line in citation if line.startswith("version:")]
+    heading = (ROOT / "README.md").read_text(encoding="utf8").splitlines()[0]
+    if versions != [f'version: "{version}"'] or not heading.endswith(f" v{version}"):
+        raise SystemExit("Version mismatch between Lake, CITATION.cff and README.md")
+
+
 if __name__ == "__main__":
+    check_metadata()
     expected = expected_manifest()
     actual = (ROOT / "CHECKSUMS.sha256").read_bytes()
     if actual != expected.encode("utf8"):
