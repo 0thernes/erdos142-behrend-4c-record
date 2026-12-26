@@ -4,7 +4,22 @@
 
 For the displayed v2 operator and pinned witness, the paper derives the inequality on the whole interval. A change of variables in Lemma 2 removes derivatives of the interpolated witness. The clipping interfaces cancel. The two moving switches leave explicitly bounded terms. Lemma 3 gives separate upper bounds of −64 and +25 in units of one millionth. In the normalized variable u = t/T, the curvature of the weighted operator is below −1/30000. The weighted target has curvature above that threshold on each of the twenty pieces.
 
-The written proof covers the moving-boundary identity and the estimates for the operator. The Lean theorem MarkedChord.marked_piece takes these analytic bounds, positivity, regularity, two endpoint comparisons and slope conditions as hypotheses. It proves the inequality at every point of one interval. The paper applies the theorem to all twenty intervals. The proof of the intended tower construction and its transfer to the integer problem remain separate.
+## What the sharp result says
+
+Write D(u) = Ĝ(Tu) − λH(u) with λ = 72564801/125000000 fixed inside the operator. For the archived witness, Theorem 5 proves
+
+$$D(u) \ge m + \eta(1-u), \qquad m=D(1), \quad \eta=\frac{20}{19}(D(1/20)-m).$$
+
+The line meets D at 1/20 and 1. Any larger coefficient with the same endpoint value fails at 1/20. Both D and Ĝ(Tu)/H(u) have their unique minimum at 1, and the ratio there is λ + m. The strict bounds on m are 3076380659810094 and 3076380659810095 in units of 10⁻²⁵. This fixes the left side of the comparison. Changing λ in the integrand or deducing an integer result would require more work.
+
+| Source | What is checked |
+|---|---|
+| [MarkedChord.lean](MarkedChord.lean) | `grid_cover` proves coverage. `marked_twenty` and `marked_tilt` propagate a surplus. `table_tilt` checks all 21 rational comparisons. `sharp_minima` and `tilt_optimal` prove the extremal claims given the analytic and data hypotheses. |
+| [WeakBudget.lean](WeakBudget.lean) | Exact scalar tests for Lemma 4, which requires a lower bound on W only on [0.27, 0.284] besides the range and continuity conditions. |
+| [check.py](check.py) | Tests the geometry, the witness and the rational bounds, then compares both Lean tables to the regenerated heights and exact integrals. |
+| [simpson.py](simpson.py) | Integrates the primitive cell by cell and the remaining polynomials by expansion. It can compare all 41 values with the moment calculation and export the 21 reduced fractions. |
+
+The moving-boundary identity and its estimates are written mathematics. The formal extrema assume that H is the indicated interpolant, that G agrees with the given samples at the knots, and that the weighted G is continuous on the closed interval and twice differentiable with second derivative at most −1/30000 inside. No global smoothness of H is required.
 
 ## Reproduce the finite inputs
 
@@ -16,9 +31,23 @@ work=$(mktemp -d)
 python3 -I -B verify.py --witness-out "$work/nodes.txt"
 python3 -I -B -O interpolation/check.py "$work/nodes.txt"
 python3 -I -B -O mark_grid/compare.py "$work/nodes.txt"
+python3 -I -B -O interpolation/simpson.py "$work/nodes.txt" --compare mark_grid/replay.py --knots "$work/knots.json"
 ~~~
 
 The SHA-256 of the ASCII witness is f0d1b3825cad5c373cdcde764e452715c7c2307f8b5b36baf2e7369bb2e520a2. The checker verifies all node bounds, all 460 segment equalities, the twenty slopes, the operator cut order, the two rational budgets and all 21 knot comparisons. It rejects nine deliberately corrupted inputs even with Python assertions disabled. The floor of the minimum knot surplus times 10^18 must equal 307638065. Two additional tests reject positive values just outside the admissible range, on either side.
+
+The replay also rejects two deliberately altered Lean table entries. The cellwise evaluator tests eleven corrupted inputs and compares its exact values with the moment evaluator. A change in either implementation requires checking the formulas and updating the pinned source digest only after review.
+
+## Replay the exact rational checks in Lean
+
+From the repository root, use the version pinned in lean/lean-toolchain.
+
+~~~sh
+set -eu
+weak=$(mktemp)
+(cd lean && lean -DwarningAsError=true ../interpolation/WeakBudget.lean) > "$weak"
+diff -u interpolation/weak-dependencies.txt "$weak"
+~~~
 
 ## Replay the conditional Lean theorem
 
@@ -44,8 +73,8 @@ diff -u "$root/interpolation/dependencies.txt" "$out"
 )
 ~~~
 
-See [the workflow](../.github/workflows/replay.yml) for clean builds of both papers and both Lean components. To rebuild this note alone from the repository root, run `tectonic --outdir "$(mktemp -d)" interpolation/Marked.tex`. This preserves the tracked PDF. The PDF may vary with fonts and tool versions.
+See [the workflow](../.github/workflows/replay.yml) for clean builds of both papers and all Lean components. To rebuild this note alone from the repository root, run `tectonic --outdir "$(mktemp -d)" interpolation/Marked.tex`. This preserves the tracked PDF. The PDF may vary with fonts and tool versions.
 
 ## How to challenge the conclusion
 
-Check that the jump convention is left minus right, that the mixed derivative holds y fixed in the first partial, and that the derivative variable is u rather than t. An exact interior input with negative surplus for the same operator and witness would refute the conclusion. A disagreement between the two evaluators would first require checking the operator definitions and normalization.
+Check that the jump convention is left minus right, that the mixed derivative holds y fixed in the first partial, and that the derivative variable is u rather than t. An exact interior value with D(u) below the displayed line would refute Theorem 5 even if the surplus remained positive. A disagreement between the evaluators would first require checking the operator definitions and normalization.

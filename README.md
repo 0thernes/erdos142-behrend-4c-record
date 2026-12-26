@@ -1,13 +1,16 @@
-# Marked Behrend tower · v1.1.0
+# Marked Behrend tower · v1.2.0
 
 [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Six Lean statements](lean/Challenge.lean) · [Solutions](lean/Solution.lean) · [CI runs](https://github.com/0thernes/erdos142-behrend-4c-record/actions/workflows/replay.yml)
 
 **The candidate integer bound is conditional.** For the marked tower at
 λ = 72,564,801 / 125,000,000 = 0.580518408, the finite checks pass.
-The [new interpolation proof](interpolation/Marked.pdf) extends the 21 marked
-knot comparisons to every point of the specified marked integral. It uses the
-operator formula and its moving boundaries. The [Lean theorem](interpolation/MarkedChord.lean)
-verifies the final implication under explicit calculus hypotheses.
+For the fixed marked integral, the [paper](interpolation/Marked.pdf)
+proves that the surplus and the ratio each have their unique minimum
+at the right endpoint. The optimal affine lower bound touches the
+surplus at normalized times 1/20 and 1. Its endpoint value exceeds
+3.076380659810094 × 10⁻¹⁰. The new [Lean theorem](interpolation/MarkedChord.lean)
+checks the exact table comparisons, all 20 intervals and both extrema
+given the regularity, curvature, interpolation and sample identities.
 The [study guide](interpolation/README.md) identifies what remains to be reviewed.
 The derivation of the operators from the proposed tower, the geometry and
 the transfer to integer sets still require justification. Erdős #142 remains open.
@@ -17,16 +20,26 @@ and transfer estimates hold. The number comes from evaluating
 √(8 log₂(1/λ)). The numerical comparison alone does not establish a bound for
 progression-free subsets of the integers.
 
-## What changed in v1.1.0
+## What changed in v1.2.0
 
-The [previous release](https://github.com/0thernes/erdos142-behrend-4c-record/releases/tag/v1.0.2)
-established finite grid checks and documented the gap between samples.
-This edition corrects the ordinary ramp estimate and adds the [marked
-interval paper](interpolation/Marked.pdf). Its proof uses moving boundaries
-to obtain a curvature estimate for the displayed integral. The [Lean
-reduction](interpolation/MarkedChord.lean) assumes the analytic estimates
-and derives the chord comparison on one interval. The new checker also
-enforces the reported minimum at the 21 knots.
+[Theorem 5](interpolation/Marked.pdf) determines the minimum for the frozen
+operator. The [Lean proof](interpolation/MarkedChord.lean) verifies the
+best affine coefficient and uniqueness of both minima, conditional on the
+analytic inputs and sample identities. The [cellwise evaluator](interpolation/simpson.py)
+independently integrates the same model at all 41 grid points. A separate
+[Lean calculation](interpolation/WeakBudget.lean) checks the scalar estimates
+for a local lower bound on the witness in place of the original plateau.
+See [the exact hypotheses and replay commands](interpolation/README.md).
+
+## Earlier editions
+
+The [v1.0.2 release](https://github.com/0thernes/erdos142-behrend-4c-record/releases/tag/v1.0.2) established finite
+grid checks and documented the gap between samples. The
+[v1.1.0 source revision](https://github.com/0thernes/erdos142-behrend-4c-record/tree/f971acf466a2c67bcda2fe23a418a1aaa206e5c8)
+corrected the ordinary ramp estimate and derived a curvature bound
+for the displayed integral. Its Lean theorem applied to one interval.
+Version 1.2.0 adds the reduction over all twenty intervals and checks
+the exact rational values used in the formal comparison.
 
 ## A test the coarse grid misses
 
@@ -68,6 +81,8 @@ The reduction from the tower to this formula remains a separate question.
 | [Primary checker](verify.py) | Generates a 65,537-entry witness and tests all 45,278 ordinary rows, 1,329 proxy points, 21 marked knots, slope and density bounds. | Correctness of the operator as a model of the construction is a separate question. |
 | [Second checker](verify_independent.py) | Recomputes every ordinary inequality by direct integration. Tests 1,000 carry examples, a 30-term log estimate and all 20 marked midpoints. | It reuses the primary witness generator and marked integral routine. |
 | [Marked grid](mark_grid/README.md) | Integrates the marked rows by rational moments. Compares all 41 values against the primary calculation as exact fractions. | It shares the input witness and the model. Finite differences only constrain the sampled values. |
+| [Marked paper, Theorem 5](interpolation/Marked.pdf) | Sharp affine lower bound and two unique minima. The [second integration](interpolation/simpson.py) reproduces all 41 marked fractions cell by cell. | The operator uses the original λ throughout. The contact value cannot be substituted back into the operator without a new proof. |
+| [Formal verification](interpolation/README.md) | Two Lean files check the conditional extrema and the scalar calculations in Lemma 4. | The calculus, its application to the integral and the identification of the samples are described in the paper. |
 | [Paper, section 4](paper/main.pdf) | Gives a sufficient marked interpolation condition and an explicit perturbation invisible to the samples. | The 39 second differences cannot certify pointwise curvature. |
 
 The two ordinary-row implementations use different numerical formulas for the
@@ -81,11 +96,9 @@ For the finite checks and original Lean suite run `python3 -I -B audit.py` in a 
 The `inventory` option checks Git blobs, the manifest and working files.
 The `kernel` option checks the eight recorded dependency reports, three
 axiom-free declarations and six malformed reports. The `arithmetic` option
-runs both rational checkers, all six perturbations and the comparison
-by moments. It also checks the marked interpolation inputs. The
-[separate Mathlib replay](interpolation/README.md#replay-the-conditional-lean-theorem)
-checks the nine declarations used for the chord argument.
-
+runs the rational checkers, rejection tests, two methods of integration
+and the comparisons to the Lean tables. The [supplementary replays](interpolation/README.md)
+check 30 Mathlib declarations and six core Lean declarations.
 
 Use a clean Git checkout with Python 3.12, Git, elan and the toolchain specified
 in [lean-toolchain](lean/lean-toolchain). The Python replays use only the
@@ -102,6 +115,7 @@ python3 -I -B verify.py --controls --witness-out "$witness_dir/nodes.txt"
 python3 -I -B -O mark_grid/replay.py "$witness_dir/nodes.txt"
 python3 -I -B -O mark_grid/compare.py "$witness_dir/nodes.txt"
 python3 -I -B -O interpolation/check.py "$witness_dir/nodes.txt"
+python3 -I -B -O interpolation/simpson.py "$witness_dir/nodes.txt" --compare mark_grid/replay.py
 python3 -I -B verify_independent.py
 (
   cd lean
@@ -137,9 +151,9 @@ record the Git revision from a separately trusted source and compare it with
 [Issue 1](https://github.com/0thernes/erdos142-behrend-4c-record/issues/1)
 records the exact target. The companion study is open for scrutiny. Independent
 readers can check the interface signs in Lemma 2, the two curvature budgets in
-Lemma 3, and the agreement of the displayed integral with both rational programs.
+Lemma 3, and the agreement of the displayed integral with all three rational evaluations.
 The original six statements use Lean without Mathlib. The supplementary
-endpoint theorem uses a pinned Mathlib revision and has a separate replay.
+extremum theorems use a pinned Mathlib revision and have a separate replay.
 Cite the software version and record the full revision used for a replay.
 
 Alexander Stephen Donahue · [ORCID](https://orcid.org/0009-0006-8168-9648) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE).

@@ -73,3 +73,7 @@ The checks establish these finite comparisons only. They do not prove
 concavity between samples, regenerate the witness independently, establish
 the analytic reduction to progression-free sets, or establish priority.
 The digest identifies the input bytes. It provides no author authentication.
+
+The [continuous argument](../interpolation/Marked.pdf) uses moving boundaries
+in addition to these data. The [cellwise calculation](../interpolation/simpson.py)
+provides a separate exact evaluation of the 41 fractions.

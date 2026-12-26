@@ -140,6 +140,39 @@ def controls(nodes, h, values):
     print("PASS two published minimum controls")
 
 
+def lean_tables(source, nodes, values):
+    """Require the exact decimals in the two Lean definitions and their fallbacks."""
+    nums = [nodes[m.FIRST + 22 * j] for j in range(21)]
+    nm = "def numerator : ℕ → ℕ"
+    sm = "noncomputable def sample : ℕ → ℝ"
+    for label, signature, expected in [
+        ("Lean heights", nm, [str(z) for z in nums]),
+        ("Lean samples", sm, [f"{z.numerator} / {z.denominator}" for z in values]),
+    ]:
+        body = signature + "\n"
+        body += "".join(f"  | {j} => {x}\n" for j, x in enumerate(expected))
+        body += "  | _ => 0\n\n"
+        need(source.count(signature) == 1 and source.count(body) == 1, label)
+
+
+def compare_lean(nodes, values):
+    source = (ROOT / "interpolation" / "MarkedChord.lean").read_text(encoding="utf-8")
+    lean_tables(source, nodes, values)
+    for label, literal in (
+        ("Lean heights", str(nodes[m.FIRST + 22 * 8])),
+        ("Lean samples", str(values[1].numerator)),
+    ):
+        need(source.count(literal) == 1, "ambiguous test mutation")
+        try:
+            lean_tables(source.replace(literal, str(int(literal) + 1)), nodes, values)
+        except ValueError as exc:
+            if str(exc) != label:
+                raise
+        else:
+            raise RuntimeError("missed a changed entry in " + label)
+    print("PASS 21 Lean heights, 21 reduced Lean fractions and both corruption tests")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("witness", type=Path)
@@ -151,6 +184,7 @@ if __name__ == "__main__":
     print("PASS witness and 20 slopes")
     print("PASS rational budgets", *constants())
     values = tuple(m.grid(nodes)[::2])
+    compare_lean(nodes, values)
     slack = endpoint(h, values)
     print("PASS 21 knot surpluses, floor of minimum times 10^18 =", published_floor(slack))
     controls(nodes, h, values)

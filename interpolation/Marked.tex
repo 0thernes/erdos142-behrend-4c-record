@@ -18,15 +18,19 @@ Unrefereed research note. AI assistance was used in derivation, proof engineerin
 testing and writing.}
 \subjclass[2020]{11B25, 26A51, 65G20, 68V15}
 \keywords{Arithmetic progressions, concavity, moving boundaries, exact arithmetic}
-\date{December 20, 2026}
+\date{December 20, 2026. Revised December 26, 2026}
 \begin{document}
 \begin{abstract}
 We prove an interval inequality for a specified marked-row operator in
 a Behrend-type construction. A change of variables reduces its second
 derivative to two boundary terms, two interface jumps and an integral
 of a mixed partial derivative. The calculation needs only continuity
-of the interpolated witness. A uniform curvature budget then extends
-21 rational comparisons to the entire marked interval. The argument
+of the interpolated witness. A uniform curvature bound then extends
+21 rational comparisons to the entire marked interval. For the fixed
+witness, we determine the unique minimum of the surplus and of the
+ratio, and prove a sharp affine lower bound with two points of contact.
+A second estimate only needs a local lower bound on the witness
+besides continuity and the global range constraint. The argument
 concerns the displayed integral. The ordinary-row estimates in the companion paper
 and the transfer to progression-free sets of integers remain outside
 the result.
@@ -126,8 +130,7 @@ differentiating. In particular,
 \end{equation}
 
 \section{Proof of the curvature estimate}
-We give the calculus in full. Its formalization status is specified in
-Section~5. Write
+We give the calculus in full. Section~7 describes the formal scope. Write
 \[
  j=(r-h+s)/b,\quad c=s/(b-g),\quad
  k=(h-r+2s)/(2b),\quad f=(1/2+s)/(b-g).
@@ -278,7 +281,51 @@ values. Division by $b>0$ proves the claimed inequality on all
 twenty intervals, including the knots.
 \end{proof}
 
-\section{Witness and Lean 4 verification architecture}
+\subsection*{A local alternative to the plateau}
+\begin{lemma}\label{lem:local}
+The conclusions of Theorem~\ref{thm:main} hold if the assumptions on
+$W$ are weakened to continuity, $0\le W\le1$ and
+$W\ge .9$ on $[.27,.284]$.
+\end{lemma}
+\begin{proof}
+The moving-boundary identity \eqref{eq:transport} still applies.
+At $a$ we have $.27<h+ba-s<.284$ by the endpoint tests, for both signs, so
+$L_y\ge .449$ for $\sigma=1$. For $\sigma=-2$ we may use the weaker
+bound $L_y\ge-.001$. The upper endpoint still contributes
+a nonpositive term. The jump formulas now give
+$\jump{L_y}_c\le .5$ and $\jump{L_y}_f\le1+.39(.003)<1.002$.
+The bound $|L_{xy}|<.01$ is unchanged.
+
+Testing $u=0,1$ in the affine ratios gives
+$-g/(b-g)<.129$ and $e<.44$. Since $v$ is affine and $p<0$,
+\[
+ \int_a^e v(x)^2\dd x\le \int_a^{.44}v(x)^2\dd x
+ =\frac{v(.44)^3-v(a)^3}{3p}.
+\]
+The following bounds follow from this expression and the endpoint
+values of $c,f$.
+\[
+\begin{array}{c|cccc}
+ \sigma & |v(a)| & |v(c)| & |v(f)| & \int_a^e v^2\dd x\\\hline
+ 1 & >.0126 & \le .004 & <.0059 & <.000032\\
+ -2 & <.00062 & \le .008 & <.0179 & <.000095
+\end{array}
+\]
+Hence
+\[
+\begin{aligned}
+ I_1'' &\le -.449(.0126)^2+.129\big(.5(.004)^2+1.002(.0059)^2\big)\\
+       &\qquad +.01(.000032)<-65\cdot10^{-6},\\
+ I_{-2}'' &\le .001(.00062)^2+.129\big(.5(.008)^2+1.002(.0179)^2\big)\\
+          &\qquad +.01(.000095)<47\cdot10^{-6}.
+\end{aligned}
+\]
+Thus \eqref{eq:F} gives
+$F''<-83\cdot10^{-6}/(4\la)<-1/30000$.
+The same chord argument applies with these revised estimates.
+\end{proof}
+
+\section{Witness and exact integration}
 Use the $65{,}537$ integers $n_i$ of the witness in \cite{base}.
 Let $W$ interpolate the values $n_i/(22\cdot10^{15})$ at $w_i$.
 Let $H$ interpolate $W(w_{45277+22j})$ at $u=j/20$.
@@ -301,19 +348,112 @@ exact on those polynomials. For the archived witness the floor of
 $10^{18}$ times the minimum of the 21 knot surpluses is $307638065$.
 The witness digest, program and replay commands accompany this note.
 
-We used Lean 4.35.0 and Mathlib to check the endpoint argument.
-The theorem \texttt{marked\_piece} in \texttt{MarkedChord.lean} derives the interval
-inequality on one closed piece from endpoint data, regularity,
-positivity, the affine slopes, and upper bounds on the two
-contributions in \eqref{eq:F}. The nine declarations use only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The
-moving-boundary identity, its application to the displayed operator
-and the link to the finite calculation are written mathematical
-arguments. No end-to-end formalization of those steps is claimed.
-Identifying the two analytic operators with the intended tower,
-establishing the geometric hypotheses and controlling the passage
-from measure to integer counts are separate obligations. This result does not solve
-Erd\H{o}s problem~\#142.
+The independent program \texttt{simpson.py} uses
+$t=N(z+1/2)$ and $Q(t)=2N(22\cdot10^{15})P(z)$. On one cell,
+\[
+ Q(i+w)=Q(i)+2n_iw+(n_{i+1}-n_i)w^2,\qquad 0\le w\le1 .
+\]
+Simpson's rule integrates $Q$ and $tQ$ exactly on each full or
+partial cell because both have degree at most three. For a
+nonconstant affine edge $t=\alpha x+\beta$ substitution gives
+the integrals of $P$ and $xP$. The program handles constant edges
+directly and integrates the remaining polynomial terms by binomial
+expansion. The two programs agree at all 41 sampled arguments as
+exact rational numbers. The independent program also checks the
+scalar estimates of Lemma~\ref{lem:local}.
+
+\section{The exact minimum and the optimal affine bound}
+\begin{theorem}\label{thm:sharp}
+Use the archived witness with the operator fixed at the value of $\la$
+in Section~1. Write $D(u)=\Gh(Tu)-\la H(u)$ and set
+\[
+ m=D(1),\qquad
+ \eta=\frac{20}{19}\big(D(1/20)-m\big).
+\]
+Then for all $0\le u\le1$,
+\begin{equation}\label{eq:tilt}
+ \boxed{D(u)\ge m+\eta(1-u).}
+\end{equation}
+The lower bound is exact at $1/20$ and $1$. The largest possible
+coefficient of $1-u$ with endpoint value $m$ is $\eta$. In particular,
+\[
+ \min_{0\le u\le 1} D(u)=m,\qquad
+ \min_{0\le u\le1}\frac{\Gh(Tu)}{H(u)}=\Gh(T)=\la+m,
+\]
+and both minima occur only at $u=1$. The following enclosures use
+strict inequalities.
+\[
+\begin{aligned}
+3076380659810094&<10^{25}m<3076380659810095,\\
+167429493069290730&<10^{25}\eta<167429493069290731.
+\end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Put $u_j=j/20$, $h_j=n_{45277+22j}/(22\cdot10^{15})$ and
+$q_j=\Gh(Tu_j)$. The two rational integrations in Section~5 give
+the table \texttt{sample} in the Lean source. The comparison
+\[
+ 19(q_j-\la h_j-m)
+   \ge (20-j)(q_1-\la h_1-m),\qquad 0\le j\le20,
+\]
+and the two displayed enclosures follow by rational arithmetic.
+The finite check uses the full fractions before rounding.
+This proves \eqref{eq:tilt} at the knots.
+
+For the remaining points apply the chord argument of
+Theorem~\ref{thm:main} to the modified target
+\[
+ \widetilde H(u)= H(u)+\frac{m+\eta(1-u)}{\la}.
+\]
+It is affine on every cell and each slope decreases by $\eta/\la$,
+so the same upper bound on the slope holds. The knot comparisons just
+proved are exactly the required endpoint conditions. This proves
+\eqref{eq:tilt} everywhere. Evaluating any competing bound
+$m+c(1-u)$ at $u=1/20$ forces $c\le\eta$.
+
+Since $\eta>0$, one has $D(u)>m$ for $u<1$.
+The knot heights lie in $[.9,1]$ with $h_{20}=1$, so
+$0<H(u)\le1$ by interpolation. Hence
+\[
+ \frac{\Gh(Tu)}{H(u)}=\la+\frac{D(u)}{H(u)}
+       \ge\la+D(u)\ge\la+m,
+\]
+with equality at $1$ and strict inequality elsewhere.
+\end{proof}
+This result optimizes the right side of a comparison with a fixed
+left side. Substituting $\la+m$ into the definition of $\Gh$ would
+change both the integrand and its normalization. No improved integer
+bound follows from such a substitution.
+
+\section{Formal proof and Lean 4 verification architecture}
+Lean 4.35.0 with Mathlib checks the following implications in
+\texttt{MarkedChord.lean}. The declaration \texttt{marked\_twenty}
+proves the interval reduction including coverage of $[0,1]$ and
+positivity of the weight. The height table and its twenty slope
+bounds are checked in the kernel. The declaration
+\texttt{marked\_tilt} propagates a decreasing affine surplus.
+The declarations \texttt{table\_tilt}, \texttt{margin\_bin} and
+\texttt{tilt\_bin} check the exact comparisons and enclosures.
+Finally \texttt{sharp\_minima} and \texttt{tilt\_optimal} give the
+extremal conclusions. Each dependency report is included with the
+source. The formal result uses the following hypotheses.
+\begin{itemize}
+\item $H$ interpolates the archived heights and $\Gh$ agrees with
+the rational sample table at the 21 specified arguments,
+\item $F$ is continuous on $[0,1]$, twice differentiable on $(0,1)$,
+and satisfies $F''\le-1/30000$ there.
+\end{itemize}
+The replay compares both stored tables with the regenerated witness
+and the exact integration. The separate core Lean file \texttt{WeakBudget.lean} checks the rational
+constants, endpoint configurations and budget arithmetic of
+Lemma~\ref{lem:local}. The moving-boundary identity, its application
+to this operator and the integral interpretation of the tables are
+written mathematical arguments. The Lean proof is conditional on these
+inputs. Identifying the two analytic operators with the intended tower,
+establishing the geometric hypotheses and controlling the passage from
+measure to integer counts are separate obligations. This result does
+not solve Erd\H{o}s problem~\#142.
 
 \begin{thebibliography}{9}
 \bibitem{behrend} F.~A. Behrend, \emph{On sets of integers which contain

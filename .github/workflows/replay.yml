@@ -26,8 +26,14 @@ jobs:
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
       - name: Test six malformed reports, check eleven declarations and replay Solution
         run: python3 -I -B audit.py kernel
+      - name: Check the local curvature estimates in Lean
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lean -DwarningAsError=true ../interpolation/WeakBudget.lean > "$RUNNER_TEMP/weak.txt"
+          diff -u ../interpolation/weak-dependencies.txt "$RUNNER_TEMP/weak.txt"
   finite:
-    name: Replay rational checks, six negative controls and marked grid
+    name: Regenerate the witness, check all 41 fractions and compare the Lean tables
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -42,6 +48,7 @@ jobs:
           python3 -I -B -O mark_grid/replay.py "$RUNNER_TEMP/nodes.txt"
           python3 -I -B -O mark_grid/compare.py "$RUNNER_TEMP/nodes.txt"
           python3 -I -B -O interpolation/check.py "$RUNNER_TEMP/nodes.txt"
+          python3 -I -B -O interpolation/simpson.py "$RUNNER_TEMP/nodes.txt" --compare mark_grid/replay.py
       - run: python3 -I -B verify_independent.py
   paper:
     name: Rebuild the preprint and check references
@@ -68,7 +75,7 @@ jobs:
           test -s "$RUNNER_TEMP/Marked.pdf"
           python3 -c 'import sys; s=open(sys.argv[1]).read(); sys.exit(any(x in s for x in ["undefined references", "undefined citations", "multiply defined", "Overfull"]))' "$RUNNER_TEMP/Marked.log"
   marked-chord:
-    name: Check the weighted chord argument in Lean with Mathlib
+    name: Check the optimal affine bound and the two unique minima in Lean
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -81,7 +88,7 @@ jobs:
           ref: 56a005855ea17e0b0958f73ec801ae140b0a1679
           path: .ci/mathlib
           persist-credentials: false
-      - name: Compile MarkedChord with warnings as errors and check nine dependencies
+      - name: Compile MarkedChord with warnings as errors and compare all dependency reports
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0

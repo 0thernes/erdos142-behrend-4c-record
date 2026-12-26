@@ -1,0 +1,6 @@
+'LocalBudget.constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalBudget.analyticConstants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalBudget.plusEndpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalBudget.minusEndpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalBudget.velocities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalBudget.budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
